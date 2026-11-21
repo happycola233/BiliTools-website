@@ -242,6 +242,10 @@
     "privacy": {
       "question": "Is my data uploaded anywhere?",
       "answer": "No. Login credentials, settings and download records are stored only on your device, and the app offers no cloud sync. Diagnostic reports are created on your device with credentials, IP addresses and your account UID removed, and you decide whether to share them after previewing."
+    },
+    "eggs": {
+      "question": "Are there any easter eggs in the app?",
+      "answer": "Quite a few. The little TV on the home page talks, and tapping it gets you another line. Try typing “cheers” into the box. The little TV in Settings → About is ticklish, and it reacts to holding and dragging too. Tap the version number a few times and you can probably guess what happens. The rest is yours to find."
     }
   },
   "footer": {
