@@ -45,7 +45,7 @@ for (const [index, pagePath] of pagePaths.entries()) {
       if (/^https?:/.test(url)) {
         assert.ok(
           /^https:\/\/github\.com\/happycola233\/BiliTools(?:[\/#]|$)/.test(url) ||
-            /^https:\/\/files\.happycola\.top\/BiliTools\/BiliTools-[\w.+-]+\.apk$/.test(url),
+            /^https:\/\/files\.happycola\.top\/bilitools\/BiliTools-[\w.+-]+\.apk$/.test(url),
           `${entry}: unexpected external link ${url}`,
         );
         continue;

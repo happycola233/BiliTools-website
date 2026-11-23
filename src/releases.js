@@ -1,25 +1,25 @@
 export const repositoryUrl = 'https://github.com/happycola233/BiliTools';
 const latestReleaseUrl = 'https://api.github.com/repos/happycola233/BiliTools/releases/latest';
-const acceleratedDownloadBase = 'https://files.happycola.top/BiliTools/';
+const acceleratedDownloadBase = 'https://files.happycola.top/bilitools/';
 const apkPattern = /^BiliTools-[\w.+-]+-(arm64-v8a|armeabi-v7a|universal|x86|x86_64)\.apk$/;
 
 export const defaultArchitecture = 'arm64-v8a';
 
-// 2026-11-05 核对过的发行版快照（GitHub 资产大小与加速镜像一致）：首次加载和网络不可用时仍能下载，
+// 2026-11-24 核对过的发行版快照（GitHub 资产大小与加速镜像一致）：首次加载和网络不可用时仍能下载，
 // 界面不将它标为最新。构建时 i18n 插件也用它生成关闭 JavaScript 时的静态下载链接。
 export const bundledRelease = {
-  version: 'v3.2',
-  publishedAt: '2026-10-15T07:01:24Z',
-  url: `${repositoryUrl}/releases/tag/v3.2`,
+  version: 'v4.0',
+  publishedAt: '2026-11-22T10:47:25Z',
+  url: `${repositoryUrl}/releases/tag/v4.0`,
   packages: Object.fromEntries(
     [
-      ['arm64-v8a', 71927807],
-      ['armeabi-v7a', 71110672],
-      ['universal', 155210001],
-      ['x86', 75577357],
-      ['x86_64', 76891958],
+      ['arm64-v8a', 73739912],
+      ['armeabi-v7a', 72922777],
+      ['universal', 157022106],
+      ['x86', 77389462],
+      ['x86_64', 78704063],
     ].map(([architecture, size]) => {
-      const name = `BiliTools-v3.2-${architecture}.apk`;
+      const name = `BiliTools-v4.0-${architecture}.apk`;
       return [
         architecture,
         {

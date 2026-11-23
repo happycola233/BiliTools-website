@@ -96,11 +96,11 @@ Android 仓库位于其他位置时，将项目根目录作为最后一个参数
 ## 发行版与下载
 
 - 每次打开页面请求一次 `https://api.github.com/repos/happycola233/BiliTools/releases/latest`，使用 GitHub REST API `2026-03-10` 版本，不需要令牌。GitHub 支持浏览器跨域读取；请求超时为 8 秒，失败后可手动重试，切换架构不重复请求。
-- 最新版本号与发布日期来自发行版；安装包从已上传的 `BiliTools-…-{架构}.apk` 资产中匹配。使用 `browser_download_url` 核验资产来源，加速直链使用 `https://files.happycola.top/BiliTools/` 加实际文件名。镜像需同步同名文件；项目仓库与发行记录保留独立入口。
+- 最新版本号与发布日期来自发行版；安装包从已上传的 `BiliTools-…-{架构}.apk` 资产中匹配。使用 `browser_download_url` 核验资产来源，加速直链使用 `https://files.happycola.top/bilitools/` 加实际文件名。镜像需同步同名文件；项目仓库与发行记录保留独立入口。
 - 文件大小直接读取资产的 `size` 字节数，以 MiB（1 MiB = 1,048,576 字节）显示，每个选项均可查看；悬停大小可查看准确字节数。无需对安装包逐个发送探测请求。
 - 支持 `arm64-v8a`、`armeabi-v7a`、`universal`、`x86` 和 `x86_64`。M3 Expressive 分体按钮的主操作直接下载，独立的展开按钮打开架构选择菜单，每项展示说明与大小。菜单使用原生 `popover="auto"` 和 `menuitemradio` 语义，支持上下方向键、Home / End、Enter / Space、Escape、Tab 与点击外部关闭；选择后更新加速下载直链。新版缺少某种架构时会禁用对应选项，不混用旧版安装包；完全没有 APK 时禁用下载及展开按钮。
 - 分体按钮采用 M3 Expressive Medium 尺寸（高 56px）：左段为图标加单行标签「下载 BiliTools」，右段为下拉箭头，两段之间留 2px 缝隙；内侧小圆角在悬停或按下时变大，展开菜单时右段变为圆形并旋转箭头。当前安装包与大小显示在按钮下方的辅助说明中，切换架构后随之更新。菜单位于浏览器顶层，打开期间跟踪平滑滚动中的按钮位置，并根据视口空间向上或向下展开；菜单焦点不会触发页面平滑滚动。
-- 初始展示已核验的发行版快照（当前为 v3.2），只有 API 成功返回后才标记为「最新版本」，成功后不再显示额外状态提示。请求失败保留明确版本号的可用下载；关闭 JavaScript 时也可直接下载快照中的 arm64-v8a 包。发布新版不影响在线自动更新；若要更新离线兜底版本，只需修改 `src/releases.js` 中的快照，构建时 i18n 插件会据此生成两个页面中的静态版本号、日期、大小与链接。
+- 初始展示已核验的发行版快照（当前为 v4.0），只有 API 成功返回后才标记为「最新版本」，成功后不再显示额外状态提示。请求失败保留明确版本号的可用下载；关闭 JavaScript 时也可直接下载快照中的 arm64-v8a 包。发布新版不影响在线自动更新；若要更新离线兜底版本，只需修改 `src/releases.js` 中的快照，构建时 i18n 插件会据此生成两个页面中的静态版本号、日期、大小与链接。
 - 项目仓库、当前更新记录、历史版本与安装说明保留独立入口。`npm test` 覆盖新版文件匹配、架构缺失、异常响应、下载域名、大小单位、静态下载与快照的一致性，以及多语言文案的完整性。
 
 接口、架构与组件参考：[GitHub 最新发行版 API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)、[Android ABI 说明](https://developer.android.com/ndk/guides/abis)、[M3 Expressive Split button](https://m3.material.io/components/split-button)、[WAI-ARIA 菜单按钮模式](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)、[WAI-ARIA 标签页模式](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)、[Google 多语言网站指南](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)。Material 当前尚未提供 Expressive split button 的官方 Web 实现，本站沿用原生 HTML / CSS / JavaScript 实现交互与设计规范。

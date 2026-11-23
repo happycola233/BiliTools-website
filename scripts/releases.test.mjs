@@ -43,7 +43,7 @@ test('a new release updates all five architectures and accelerated download link
     const asset = release.packages[architecture];
     assert.equal(asset.name, `BiliTools-v3.1-${architecture}.apk`);
     assert.equal(asset.size, 70_000_000 + index);
-    assert.equal(asset.acceleratedUrl, `https://files.happycola.top/BiliTools/${asset.name}`);
+    assert.equal(asset.acceleratedUrl, `https://files.happycola.top/bilitools/${asset.name}`);
   }
 });
 
@@ -54,7 +54,7 @@ test('uses actual asset filenames when a tag and package version are named diffe
   assert.equal(release.url, `${repositoryUrl}/releases/tag/android%2F3.1`);
   assert.equal(
     release.packages['arm64-v8a'].acceleratedUrl,
-    'https://files.happycola.top/BiliTools/BiliTools-v3.1-arm64-v8a.apk',
+    'https://files.happycola.top/bilitools/BiliTools-v3.1-arm64-v8a.apk',
   );
 });
 
