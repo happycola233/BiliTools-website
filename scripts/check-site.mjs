@@ -17,7 +17,10 @@ const alternates = [...PAGES, { locale: 'x-default', url: pageUrls[0] }];
 const robots = await readFile(path.join(buildRoot, 'robots.txt'), 'utf8');
 const sitemap = await readFile(path.join(buildRoot, 'sitemap.xml'), 'utf8');
 assert.ok(robots.includes(`Sitemap: ${new URL('/sitemap.xml', pageUrls[0])}`));
-assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]), pageUrls);
+assert.deepEqual(
+  [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]),
+  pageUrls,
+);
 
 async function checkMetadata(html, { entry, locale, url }) {
   assert.ok(html.includes(`<link rel="canonical" href="${url}"`), `${entry}: wrong canonical`);
@@ -86,7 +89,8 @@ for (const [index, pagePath] of pagePaths.entries()) {
       }
       // 资源与语言切换链接都必须是相对路径，才能部署在根域名或 GitHub Pages 子路径。
       assert.ok(!/^(?:\/|[a-z]+:)/i.test(url), `${entry}: path must be relative: ${url}`);
-      const [filename, fragment] = url.split('#');
+      const [resource, fragment] = url.split('#');
+      const [filename] = resource.split('?');
       const target = path.resolve(pageDirectory, filename);
       await access(filename.endsWith('/') ? path.join(target, 'index.html') : target);
       if (fragment)
@@ -113,7 +117,8 @@ for (const [index, pagePath] of pagePaths.entries()) {
         .replace(/[\w-]+\([^()]*\)/g, ' ')
         .split(/[\s,]+/)
         .filter((token) => /^-?[a-z][\w-]*$/i.test(token) && !ANIMATION_KEYWORDS.has(token));
-      for (const name of names) assert.ok(keyframes.has(name), `CSS animation has no @keyframes: ${name}`);
+      for (const name of names)
+        assert.ok(keyframes.has(name), `CSS animation has no @keyframes: ${name}`);
     }
   }
 }

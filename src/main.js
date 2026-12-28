@@ -62,15 +62,17 @@ const sectionObserver = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
+      // 外观预览归在「界面」下，回到首屏时取消上一个栏目的高亮。
+      const section = entry.target.id === 'appearance' ? 'screens' : entry.target.id;
       for (const link of navigationLinks) {
-        if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'location');
+        if (link.hash === `#${section}`) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       }
     }
   },
   { rootMargin: '-35% 0px -55% 0px' },
 );
-for (const link of navigationLinks) sectionObserver.observe(document.querySelector(link.hash));
+for (const section of document.querySelectorAll('main > section')) sectionObserver.observe(section);
 
 if (import.meta.hot)
   import.meta.hot.dispose(() => {

@@ -1,16 +1,15 @@
 import { finishSelectionColors } from './expressive-buttons.js';
 import { MOTION, springTiming } from './spring.js';
 
-// 两侧各露出的截图数量，以及它们相对当前截图的水平位移（以截图宽度为单位）。
-// 位移随缩放递减，让相邻截图稍稍压在当前截图之后，形成前后层次。
-const SIDE_SHIFTS = [0, 0.86, 1.5, 2];
+// 只区分中心、相邻和隐藏三种位置，实际间距由样式根据可用宽度计算。
+const HIDDEN_DISTANCE = 2;
 const SWIPE_THRESHOLD_PX = 40;
 
 const pad = (value) => String(value).padStart(2, '0');
 
 /**
  * 界面展示：焦点轮播。当前界面居中放大，相邻界面缩小、淡出排在两侧；
- * 下方显示标题与说明，标签条、左右按钮和横向轻扫都能切换。
+ * 宽屏选择器在截图旁，窄屏在截图下方。按钮、键盘和横向轻扫都能切换。
  * 未加载脚本时，CSS 将全部截图排成可横向滚动的列表，说明文字随图展示。
  */
 export function createShowcase() {
@@ -54,10 +53,10 @@ export function createShowcase() {
   function render() {
     slides.forEach((slide, index) => {
       const offset = offsetOf(index);
-      const distance = Math.min(Math.abs(offset), SIDE_SHIFTS.length - 1);
+      const distance = Math.min(Math.abs(offset), HIDDEN_DISTANCE);
       const active = offset === 0;
       slide.dataset.distance = String(distance);
-      slide.style.setProperty('--shift', String(Math.sign(offset) * SIDE_SHIFTS[distance]));
+      slide.style.setProperty('--direction', String(Math.sign(offset)));
       // 两侧截图只作预览：点击即切换过去，不进入读屏内容与 Tab 焦点顺序。
       slide.setAttribute('aria-hidden', String(!active));
       slide.querySelector('.screen-zoom').tabIndex = active ? 0 : -1;
@@ -106,7 +105,11 @@ export function createShowcase() {
       else if (event.key === 'End') index = tabs.length - 1;
       else if (event.key === 'ArrowLeft') index -= 1;
       else if (event.key === 'ArrowRight') index += 1;
-      else return;
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        // 两列时上下切换同一列的选项，单行横滑时保留浏览器的纵向滚动。
+        if (tabs[0].offsetTop === tabs[2].offsetTop) return;
+        index += event.key === 'ArrowUp' ? -2 : 2;
+      } else return;
       event.preventDefault();
       select(index);
       tabs[selectedIndex].focus({ preventScroll: true });
@@ -121,17 +124,18 @@ export function createShowcase() {
     );
   }
 
-  // 捕获阶段拦截两侧截图的点击：切换过去，而不是打开放大查看。
-  track.addEventListener(
+  // 在捕获阶段区分轻扫、点选侧图和放大中图，避免轻扫后的 click 又选回原图。
+  stage.addEventListener(
     'click',
     (event) => {
+      const afterSwipe = suppressClick && event.detail > 0;
+      suppressClick = false;
       const slide = event.target.closest('.showcase-slide');
       const index = slides.indexOf(slide);
-      if (!suppressClick && (index === -1 || index === selectedIndex)) return;
+      if (!afterSwipe && (index === -1 || index === selectedIndex)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      suppressClick = false;
-      if (index !== -1) select(index);
+      if (!afterSwipe) select(index);
     },
     { ...options, capture: true },
   );
@@ -140,6 +144,7 @@ export function createShowcase() {
   stage.addEventListener(
     'pointerdown',
     (event) => {
+      suppressClick = false;
       if (event.button === 0) swipe = { x: event.clientX, y: event.clientY, id: event.pointerId };
     },
     options,
@@ -152,11 +157,8 @@ export function createShowcase() {
       const deltaY = event.clientY - swipe.y;
       swipe = undefined;
       if (Math.abs(deltaX) < SWIPE_THRESHOLD_PX || Math.abs(deltaX) < Math.abs(deltaY)) return;
-      // 轻扫结束时浏览器仍会派发一次 click，跳过它，避免误开放大查看。
+      // 部分触屏会延后派发 click，直到下一次按下前都视作同一次操作。
       suppressClick = true;
-      setTimeout(() => {
-        suppressClick = false;
-      });
       select(selectedIndex + (deltaX < 0 ? 1 : -1));
     },
     options,
@@ -181,7 +183,7 @@ export function createShowcase() {
         slide.removeAttribute('aria-labelledby');
         slide.removeAttribute('aria-hidden');
         slide.removeAttribute('data-distance');
-        slide.style.removeProperty('--shift');
+        slide.style.removeProperty('--direction');
       });
       showcase.classList.remove('is-interactive');
       for (const element of [tablist, details, ...stepButtons]) element.hidden = true;

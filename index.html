@@ -25,10 +25,12 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="{{meta.imageAlt}}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">{{seo.software}}</script>
+    <script type="application/ld+json">
+      {{seo.software}}
+    </script>
     <title>{{meta.title}}</title>
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon.png" />
-    <link rel="icon" type="image/x-icon" sizes="48x48" href="/favicon.ico" />
+    <link rel="icon" type="image/x-icon" sizes="48x48" href="/favicon.ico?v=2" />
     <link
       rel="preload"
       href="/assets/google-sans-flex.woff2"
@@ -113,10 +115,8 @@
         <main id="main">
           <section class="hero shell" aria-labelledby="hero-heading">
             <div class="hero-copy">
-              <p class="hero-eyebrow">
-                <span class="status-dot" aria-hidden="true"></span>{{hero.eyebrow}}
-              </p>
               <h1 id="hero-heading">
+                <span class="hero-name">BiliTools</span>
                 {{hero.titleLead}}<span class="title-accent"
                   >{{hero.titleAccent}}<svg
                     viewBox="0 0 220 16"
@@ -148,7 +148,12 @@
                   ><span>{{hero.source}}</span></a
                 >
               </div>
-              <p class="hero-meta">{{hero.meta}}</p>
+              <p class="hero-meta">
+                <svg class="icon small" aria-hidden="true">
+                  <use href="/assets/icons.svg#android"></use>
+                </svg>
+                {{hero.meta}}
+              </p>
             </div>
             <div class="hero-visual" role="group" aria-label="{{hero.visualLabel}}">
               <svg class="hero-shape hero-shape-halo" aria-hidden="true">
@@ -221,7 +226,7 @@
                       /assets/screens/{{screens.dir}}/02-anime-dark-720.webp  720w,
                       /assets/screens/{{screens.dir}}/02-anime-dark.jpg      1440w
                     "
-                    sizes="(min-width: 960px) 220px, (max-width: 639px) 40vw, 30vw"
+                    sizes="(min-width: 1280px) 250px, (min-width: 640px) 210px, 40vw"
                   />
                   <img
                     src="/assets/screens/{{screens.dir}}/02-anime-light-720.webp"
@@ -229,7 +234,7 @@
                       /assets/screens/{{screens.dir}}/02-anime-light-720.webp  720w,
                       /assets/screens/{{screens.dir}}/02-anime-light.jpg      1440w
                     "
-                    sizes="(min-width: 960px) 220px, (max-width: 639px) 40vw, 30vw"
+                    sizes="(min-width: 1280px) 250px, (min-width: 640px) 210px, 40vw"
                     alt="{{hero.altAnime}}"
                     width="1440"
                     height="3200"
@@ -246,7 +251,12 @@
 
           <section id="features" class="section shell" aria-labelledby="features-heading">
             <header class="section-heading reveal">
-              <p class="section-eyebrow">{{features.eyebrow}}</p>
+              <p class="section-eyebrow">
+                <svg class="icon" aria-hidden="true">
+                  <use href="/assets/icons.svg#sparkle"></use>
+                </svg>
+                {{features.eyebrow}}
+              </p>
               <h2 id="features-heading">{{features.title}}</h2>
               <p>{{features.description}}</p>
             </header>
@@ -406,7 +416,12 @@
 
           <section id="screens" class="section shell" aria-labelledby="screens-heading">
             <header class="section-heading reveal">
-              <p class="section-eyebrow">{{screens.eyebrow}}</p>
+              <p class="section-eyebrow">
+                <svg class="icon" aria-hidden="true">
+                  <use href="/assets/icons.svg#view-quilt"></use>
+                </svg>
+                {{screens.eyebrow}}
+              </p>
               <h2 id="screens-heading">{{screens.title}}</h2>
               <p>{{screens.description}}</p>
             </header>
@@ -831,17 +846,18 @@
             </div>
           </section>
 
-          <section class="section shell" aria-labelledby="appearance-heading">
+          <section id="appearance" class="section shell" aria-labelledby="appearance-heading">
             <div class="appearance-card reveal">
               <div class="appearance-copy">
-                <p class="section-eyebrow">{{appearance.eyebrow}}</p>
+                <p class="section-eyebrow">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/assets/icons.svg#palette"></use>
+                  </svg>
+                  {{appearance.eyebrow}}
+                </p>
                 <h2 id="appearance-heading">{{appearance.title}}</h2>
                 <p>{{appearance.description}}</p>
-                <p class="appearance-label">
-                  <svg class="icon small" aria-hidden="true">
-                    <use href="/assets/icons.svg#palette"></use></svg
-                  >{{appearance.label}}
-                </p>
+                <p class="appearance-label">{{appearance.label}}</p>
               </div>
               <div class="palette-composition">
                 <div
@@ -1157,14 +1173,19 @@
                 <p class="download-description">{{download.description}}</p>
                 <p class="release-info" hidden>
                   <span class="release-chip"
-                    >{{download.releaseLabel}} <strong data-release-version></strong></span
-                  >
+                    >{{download.releaseLabel}} <strong data-release-version></strong
+                  ></span>
                   <span class="release-date"
-                    >{{download.releasedPrefix}} <time data-release-date></time></span
-                  >
+                    >{{download.releasedPrefix}} <time data-release-date></time
+                  ></span>
                 </p>
                 <div class="download-actions">
-                  <div class="split-button" role="group" aria-label="{{download.groupLabel}}" hidden>
+                  <div
+                    class="split-button"
+                    role="group"
+                    aria-label="{{download.groupLabel}}"
+                    hidden
+                  >
                     <a
                       class="split-button-primary expressive-button"
                       data-download-link
@@ -1250,8 +1271,8 @@
                       ><svg class="icon"><use href="/assets/icons.svg#check"></use></svg
                     ></span>
                     <div>
-                      <h4>{{download.requirementTitle}}</h4>
-                      <p>{{download.requirementText}}</p>
+                      <h4>{{download.installTitle}}</h4>
+                      <p>{{download.installText}}</p>
                     </div>
                   </li>
                   <li>
@@ -1315,17 +1336,23 @@
           <section id="faq" class="section shell" aria-labelledby="faq-heading">
             <div class="faq-layout">
               <header class="section-heading faq-heading reveal">
-                <p class="section-eyebrow">{{faq.eyebrow}}</p>
-                <h2 id="faq-heading">{{faq.title}}</h2>
-                <p>
-                  {{faq.description}}
-                  <a
-                    href="https://github.com/happycola233/BiliTools/issues"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >{{faq.feedback}}</a
-                  >
+                <p class="section-eyebrow">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/assets/icons.svg#help"></use>
+                  </svg>
+                  {{faq.eyebrow}}
                 </p>
+                <h2 id="faq-heading">{{faq.title}}</h2>
+                <p>{{faq.description}}</p>
+                <a
+                  class="button button-tonal expressive-button"
+                  href="https://github.com/happycola233/BiliTools/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="/assets/icons.svg#feedback"></use></svg
+                  >{{faq.feedback}}</a
+                >
               </header>
               <div class="faq-list reveal">
                 <details class="faq-item" data-ripple-surface open>

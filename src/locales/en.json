@@ -25,16 +25,15 @@
     "github": "View the BiliTools source on GitHub (opens in a new tab)"
   },
   "hero": {
-    "eyebrow": "Free & open source · Made for Android",
-    "titleLead": "Love it?<br>Keep it ",
+    "titleLead": "Love it? <br>Keep it ",
     "titleAccent": "close",
     "titleTail": ".",
-    "description": "Videos you love, music you want to hear, articles worth rereading. <br>Save them with BiliTools and open them anytime.",
+    "description": "Download Bilibili videos, anime, music and articles. <br>Choose the quality and save subtitles and danmaku.",
     "summary": "Save Bilibili videos, music and articles for offline viewing.",
     "download": "Download BiliTools",
     "source": "View source",
-    "meta": "Android 10 or later · GPL-3.0",
-    "scrollCue": "Scroll to explore",
+    "meta": "Android 10+ · Free and open source",
+    "scrollCue": "Explore features",
     "visualLabel": "BiliTools anime parsing, download options and download screens",
     "altOptions": "Download and export panel with quality, subtitle and danmaku options",
     "altAnime": "Anime parsing screen with show details and an episode list",
@@ -43,51 +42,51 @@
   "content": {
     "label": "Works with",
     "video": "Videos",
-    "anime": "Anime & shows",
+    "anime": "Anime & TV",
     "course": "Courses",
     "audio": "Music",
     "article": "Articles",
     "favorites": "Favorites",
     "later": "Watch later",
-    "space": "Creator pages"
+    "space": "Creators"
   },
   "features": {
     "eyebrow": "Features",
-    "title": "From one link to a complete collection.",
-    "description": "Parse, pick, download and organize, all in one app.",
+    "title": "What can I download?",
+    "description": "Save a single audio track or pick several videos from your favorites.",
     "share": {
-      "title": "Share to parse",
-      "description": "Choose Share → BiliTools in Bilibili or any other app, then parse and download right in the pop-up panel without switching apps. You can also paste a link or type an ID.",
+      "title": "Share a link to BiliTools",
+      "description": "Choose BiliTools from the Android share menu to download without leaving Bilibili. You can also paste a link or enter an ID in the app.",
       "idsLabel": "Supported IDs"
     },
     "quality": {
-      "title": "Top-tier quality",
-      "description": "Up to 8K, Dolby Vision and HDR, plus Hi-Res lossless and Dolby Atmos audio, with AVC, HEVC and AV1 codecs to choose from.",
-      "note": "Available quality depends on the content and your account."
+      "title": "Video and audio quality",
+      "description": "Save videos in up to 8K, with support for HDR and Dolby Vision. Choose AVC, HEVC or AV1. Audio options include Hi-Res lossless and Dolby Atmos.",
+      "note": "Options depend on the source and your account."
     },
     "export": {
-      "title": "Export everything",
-      "description": "Subtitles, AI summaries, current and historical danmaku, NFO metadata, covers and posters. Articles are saved as Markdown, and tags and covers can be written into audio and video files.",
+      "title": "Subtitles and extras",
+      "description": "Export subtitles, current and past danmaku, AI summaries, cover art and NFO files. Save articles as Markdown or embed tags and artwork in media files.",
       "formatsLabel": "Export formats"
     },
     "batch": {
-      "title": "Batch downloads, kept tidy",
-      "description": "Select episodes, collections, favorites and playlists in one go. Downloads are grouped by title with live progress, and naming templates keep your files organized."
+      "title": "Batch downloads",
+      "description": "Select episodes or tracks from a series, collection, favorites or playlist. Track progress by title and set naming templates for files and folders."
     },
     "languages": {
-      "title": "13 interface languages",
-      "description": "Every language is built in and switches instantly. Arabic uses a right-to-left layout."
+      "title": "13 languages",
+      "description": "All languages come with the app. Switch instantly, with right-to-left support for Arabic."
     },
     "privacy": {
-      "title": "Your data stays on your device",
-      "description": "Login credentials, settings and download records are stored only on your device. Diagnostic reports are never uploaded automatically; you preview them and decide whether to share. BiliTools is free and open source.",
+      "title": "Your download history stays on your device",
+      "description": "Login credentials and settings stay local too. You can review diagnostic reports before deciding whether to share them.",
       "action": "View source on GitHub"
     }
   },
   "screens": {
     "eyebrow": "Screens",
-    "title": "Take a look inside.",
-    "description": "Familiar controls that feel right at home. Tap a screenshot to view it larger.",
+    "title": "From link to download",
+    "description": "Choose a screen and tap the screenshot to enlarge it.",
     "tabsLabel": "Choose a screen",
     "previous": "Previous screen",
     "next": "Next screen",
@@ -105,13 +104,13 @@
     },
     "options": {
       "title": "Download & export",
-      "description": "Pick the output type and quality, then take subtitles, danmaku and metadata along.",
+      "description": "Choose your format and quality, then select subtitles, danmaku and metadata to export.",
       "alt": "Download and export panel with output type, quality, subtitle and danmaku options",
       "zoom": "View the Download & export screen larger"
     },
     "details": {
       "title": "Details",
-      "description": "IDs, attributes, cast and staff at a glance, and every field can be copied.",
+      "description": "View IDs, attributes, cast and crew. Tap a field to copy it.",
       "alt": "Details screen listing IDs, attributes and production credits",
       "zoom": "View the Details screen larger"
     },
@@ -129,36 +128,36 @@
     },
     "me": {
       "title": "Me",
-      "description": "Your profile, favorites and Watch later, ready for batch download.",
+      "description": "View your profile and download videos in batches from Favorites or Watch later.",
       "alt": "Me screen with profile, favorites and Watch later",
       "zoom": "View the Me screen larger"
     },
     "settings": {
       "title": "Settings",
-      "description": "General, downloads, naming and appearance, set up your way.",
+      "description": "Change the download folder, file naming rules and app colors.",
       "alt": "Settings screen with General, Downloads, Naming, Appearance and About",
       "zoom": "View the Settings screen larger"
     }
   },
   "appearance": {
     "eyebrow": "Appearance",
-    "title": "Beautiful,<br>and very you.",
-    "description": "Thirteen original color schemes to choose from. Fresh by day, gentle by night, or matched to your wallpaper. Rounded controls and clear liquid glass make every visit feel good.",
-    "label": "13 color schemes · Light, dark and pure black",
+    "title": "Choose your colors",
+    "description": "Try any of the 13 color schemes on the download panel. The app can also match your Android wallpaper.",
+    "label": "Light, dark and pure black modes",
     "region": "Color scheme preview",
     "previewTitle": "Download and export",
     "previewName": "Periwinkle · Light",
     "outputLabel": "Output type",
-    "outputAudiovisual": "Audio + video",
-    "outputVideo": "Video only",
-    "outputAudio": "Audio only",
+    "outputAudiovisual": "Both",
+    "outputVideo": "Video",
+    "outputAudio": "Audio",
     "quality": "1080P · DASH",
     "download": "Download",
     "palettesLabel": "Choose a color scheme",
     "modesLabel": "Preview light or dark mode",
     "light": "Light",
     "dark": "Dark",
-    "hint": "Pick a color to see it in action",
+    "hint": "Try the Download button in the preview.",
     "palettes": {
       "periwinkle": "Periwinkle",
       "iris": "Iris",
@@ -176,27 +175,27 @@
     }
   },
   "download": {
-    "eyebrow": "Download",
-    "title": "Not just online.<br>Take what you love with you.",
-    "description": "Download BiliTools and keep what you want to watch right on your phone.",
+    "eyebrow": "Android",
+    "title": "Download BiliTools",
+    "description": "For phones and tablets running Android 10 or later.",
     "mascot": "Make the little TV jump",
     "releaseLabel": "Latest version",
     "releasedPrefix": "Released",
     "groupLabel": "Download BiliTools",
-    "primary": "Download BiliTools",
+    "primary": "Download APK",
     "chooseLabel": "Choose a package",
     "slow": "Too slow?",
     "mirror": "Use the China mirror",
     "viewLatest": "Latest on GitHub",
     "packageHint": "arm64-v8a suits most phones. If you're not sure, choose the universal package.",
     "retry": "Try again",
-    "guideTitle": "Before you start",
-    "requirementTitle": "Android 10 or later",
-    "requirementText": "Works on phones and tablets.",
-    "packagesTitle": "Same features, different devices",
-    "packagesText": "Every package has the same features; they differ only in processor architecture and file size. The universal package includes all four architectures and is larger to download.",
-    "updateTitle": "Update right in the app",
-    "updateText": "Open Settings → About → Check for updates to get the right package for your device.",
+    "guideTitle": "Installation and updates",
+    "installTitle": "Install the APK",
+    "installText": "Open the downloaded APK on your phone or tablet and follow the prompts to install BiliTools.",
+    "packagesTitle": "Which package should I use?",
+    "packagesText": "Choose arm64-v8a for most phones. If you’re unsure, the larger universal package supports all four architectures and has the same features.",
+    "updateTitle": "Check for updates in the app",
+    "updateText": "Go to Settings → About → Check for updates. BiliTools picks the package for your device.",
     "releaseNotes": "Release notes",
     "allReleases": "All releases",
     "repository": "Source code",
@@ -205,7 +204,7 @@
   },
   "packages": {
     "title": "Choose a package",
-    "hint": "Same features, pick the one for your device.",
+    "hint": "Choose your device’s architecture. All packages have the same features.",
     "recommended": "Recommended",
     "arm64": "64-bit ARM · Most phones and tablets",
     "armv7": "32-bit ARM · Older devices",
@@ -216,12 +215,12 @@
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Questions?",
-    "description": "Answers to the questions people ask most. Can't find yours? Feel free to",
-    "feedback": "ask on GitHub",
+    "title": "Frequently asked questions",
+    "description": "Still have a question?",
+    "feedback": "Ask on GitHub",
     "login": {
       "question": "Do I need a Bilibili account?",
-      "answer": "No. You can parse and download without logging in. Logging in unlocks the higher video and audio quality available to your account, and historical danmaku also requires login. You can log in with a QR code, a password or an SMS code."
+      "answer": "You can download without signing in. Sign in for the quality options your account supports and for past danmaku. Use a QR code, password or SMS code."
     },
     "package": {
       "question": "Which package should I download?",
@@ -233,7 +232,7 @@
     },
     "quality": {
       "question": "Why can't I select some quality options?",
-      "answer": "Available video quality, audio quality and extras depend on what the video or audio offers and on your account's permissions. Logging in unlocks the higher quality available to your account."
+      "answer": "The source needs to offer that quality. Some options also require you to sign in with an account that has access."
     },
     "update": {
       "question": "How do I update to a new version?",
@@ -241,15 +240,15 @@
     },
     "privacy": {
       "question": "Is my data uploaded anywhere?",
-      "answer": "No. Login credentials, settings and download records are stored only on your device, and the app offers no cloud sync. Diagnostic reports are created on your device with credentials, IP addresses and your account UID removed, and you decide whether to share them after previewing."
+      "answer": "Login credentials, settings and download history stay on your device without cloud sync. Diagnostic reports omit credentials, IP addresses and account IDs. You can review a report before sharing it."
     },
     "eggs": {
       "question": "Are there any easter eggs in the app?",
-      "answer": "Quite a few. The little TV on the home page talks, and tapping it gets you another line. Try typing “cheers” into the box. The little TV in Settings → About is ticklish, and it reacts to holding and dragging too. Tap the version number a few times and you can probably guess what happens. The rest is yours to find."
+      "answer": "Tap the little TV on the home screen to hear what it has to say, or type “cheers” in the input box. In Settings → About, try tapping, holding or dragging the TV. Give the version number a few taps, too."
     }
   },
   "footer": {
-    "tagline": "A free, open-source Bilibili media parser and downloader.",
+    "tagline": "A free, open-source Bilibili downloader for Android.",
     "productTitle": "Product",
     "projectTitle": "Project",
     "source": "Source code",
@@ -287,7 +286,7 @@
     "qualityAudio": "192K · M4A",
     "previewDownload": "Download",
     "celebrate": "Yay!",
-    "celebrateMessage": "A little {name} joy, just for you!",
+    "celebrateMessage": "You picked {name}.",
     "languageSuggestion": "This page is also available in English.",
     "languageSuggestionAction": "Switch to English",
     "dismiss": "Dismiss"

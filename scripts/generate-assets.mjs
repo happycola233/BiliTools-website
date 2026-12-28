@@ -97,9 +97,12 @@ for (const [name, filename] of Object.entries(icons)) {
       `<symbol id="arrow" viewBox="0 0 ${width} ${height}"><g transform="translate(${width} ${height}) rotate(180)">${content}</g></symbol>`,
     );
 }
-// 官网的「界面」入口使用 Material Symbols Rounded，保留原始矢量以便离线重建。
-const quilt = await readFile(new URL('./icons/view_quilt_24px.xml', import.meta.url), 'utf8');
-symbols.push(vectorDrawableToSymbol('view-quilt', quilt).symbol, ...materialShapeSymbols());
+// 官网独有的 Material Symbols Rounded，保留原始矢量以便离线重建。
+for (const name of ['view_quilt', 'android']) {
+  const xml = await readFile(new URL(`./icons/${name}_24px.xml`, import.meta.url), 'utf8');
+  symbols.push(vectorDrawableToSymbol(name.replaceAll('_', '-'), xml).symbol);
+}
+symbols.push(...materialShapeSymbols());
 await writeFile(
   path.join(outputRoot, 'icons.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg">${symbols.join('')}</svg>\n`,

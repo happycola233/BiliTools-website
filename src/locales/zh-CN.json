@@ -5,7 +5,7 @@
     "imageAlt": "BiliTools 的 Android 应用图标与下载选项界面",
     "title": "BiliTools · 开源的 Android 哔哩哔哩解析与下载工具",
     "description": "BiliTools 是免费开源的 Android 哔哩哔哩解析与下载工具。保存视频、番剧、音乐与图文，自选音画质，导出字幕和弹幕，支持 13 种界面语言。",
-    "ogDescription": "从一条链接开始，收藏视频、番剧、音乐与图文。免费开源，为 Android 而生。",
+    "ogDescription": "用 BiliTools 在 Android 上下载哔哩哔哩的视频、番剧、音乐和图文，还能单独保存音频、字幕和弹幕。",
     "skipLink": "跳到主要内容",
     "home": "BiliTools 首页",
     "alternateHref": "en/",
@@ -25,16 +25,15 @@
     "github": "在 GitHub 查看 BiliTools 源码（新标签页）"
   },
   "hero": {
-    "eyebrow": "免费开源 · 为 Android 而生",
     "titleLead": "把喜欢的，<br>留在",
     "titleAccent": "身边",
     "titleTail": "。",
-    "description": "喜欢的视频、想听的音乐、值得再读的图文。<br>用 BiliTools 保存下来，想看时随时打开。",
+    "description": "下载哔哩哔哩的视频、番剧、音乐和图文。<br>自选画质和音质，字幕和弹幕也能一起保存。",
     "summary": "下载哔哩哔哩的视频、音乐和图文",
     "download": "下载 BiliTools",
     "source": "查看源码",
-    "meta": "Android 10 及以上 · GPL-3.0 开源",
-    "scrollCue": "往下看看",
+    "meta": "Android 10 及以上 · 免费开源",
+    "scrollCue": "浏览功能",
     "visualLabel": "BiliTools 番剧解析、下载选项与下载任务界面",
     "altOptions": "下载与导出面板，可选择画质、音质、字幕和弹幕",
     "altAnime": "番剧解析页面，可查看作品信息并批量选择剧集",
@@ -53,41 +52,41 @@
   },
   "features": {
     "eyebrow": "功能",
-    "title": "从一条链接，到完整收藏。",
-    "description": "解析、挑选、下载、整理，一个应用就够了。",
+    "title": "能下载什么？",
+    "description": "可以单独保存视频里的音频，也能一次下载收藏夹里的多个视频。",
     "share": {
-      "title": "分享即解析",
-      "description": "在 B 站或任意应用中选择「分享 → BiliTools」，弹出的面板里就能完成解析与下载，无需切换应用。也可以粘贴链接，或直接输入编号。",
+      "title": "分享链接给 BiliTools",
+      "description": "在 B 站点「分享」，选择 BiliTools，就能在弹出的面板里下载。也可以打开应用，粘贴链接或输入编号。",
       "idsLabel": "支持的编号"
     },
     "quality": {
-      "title": "高规格音画质",
-      "description": "最高 8K、杜比视界与 HDR，Hi-Res 无损与杜比全景声，AVC、HEVC、AV1 编码按需选择。",
-      "note": "可选音画质取决于内容本身与账号权限。"
+      "title": "画质与音质",
+      "description": "支持最高 8K、HDR 和杜比视界，视频编码可选 AVC、HEVC 或 AV1。音频支持 Hi-Res 无损和杜比全景声。",
+      "note": "可选项取决于片源和账号权限。"
     },
     "export": {
-      "title": "完整导出",
-      "description": "字幕、AI 总结、当前与历史弹幕、NFO 元数据与封面海报；专栏图文保存为 Markdown，还能为音视频写入标签与封面。",
+      "title": "字幕、弹幕和封面",
+      "description": "可导出字幕、当前与历史弹幕、AI 总结、封面海报和 NFO 文件。专栏可另存为 Markdown，音视频文件可写入标签和封面。",
       "formatsLabel": "导出格式"
     },
     "batch": {
-      "title": "批量下载，井井有条",
-      "description": "番剧选集、合集、收藏夹与歌单一次多选。任务按作品分组，进度实时可见，命名模板帮你把文件整理好。"
+      "title": "批量下载",
+      "description": "从番剧、合集、收藏夹或歌单里勾选多项，按作品查看下载进度。还可以用模板设置文件名和文件夹名。"
     },
     "languages": {
-      "title": "13 种界面语言",
-      "description": "所有语言随应用内置，切换即时生效；阿拉伯语采用从右到左布局。"
+      "title": "13 种语言",
+      "description": "语言包随应用安装，切换后立即生效。阿拉伯语界面从右向左排列。"
     },
     "privacy": {
-      "title": "数据留在你的设备上",
-      "description": "登录凭证、设置与下载记录只保存在本机；诊断报告由你预览后决定是否分享，不会自动上传。BiliTools 免费开源，代码公开可查。",
+      "title": "下载记录只保存在本机",
+      "description": "登录凭证和设置也保存在本机。诊断报告不会自动上传，你可以先预览，再决定是否分享。",
       "action": "在 GitHub 查看源码"
     }
   },
   "screens": {
     "eyebrow": "界面",
-    "title": "先看看，用起来是什么样。",
-    "description": "熟悉的操作，顺手的体验。点击截图可放大查看。",
+    "title": "从解析到下载",
+    "description": "选一个界面看看，点击截图可以放大。",
     "tabsLabel": "选择要查看的界面",
     "previous": "上一个界面",
     "next": "下一个界面",
@@ -105,13 +104,13 @@
     },
     "options": {
       "title": "下载与导出",
-      "description": "选择输出类型、画质与音质，再把字幕、弹幕与元数据一起带走。",
+      "description": "选择视频或音频格式、画质和音质，勾选要导出的字幕、弹幕和元数据。",
       "alt": "下载与导出面板，可选择输出类型、画质、字幕与弹幕",
       "zoom": "放大查看下载与导出界面"
     },
     "details": {
       "title": "详细信息",
-      "description": "编号、属性、声优与制作人员一目了然，可逐项复制。",
+      "description": "查看编号、作品属性、声优和制作人员，点击单项即可复制。",
       "alt": "详细信息页，列出内容编号、属性与制作信息",
       "zoom": "放大查看详细信息界面"
     },
@@ -129,22 +128,22 @@
     },
     "me": {
       "title": "我",
-      "description": "个人资料、收藏夹与稍后再看，一键批量下载。",
+      "description": "查看个人资料，批量下载收藏夹和稍后再看里的视频。",
       "alt": "我的页面，显示个人资料、收藏夹与稍后再看入口",
       "zoom": "放大查看我的页面"
     },
     "settings": {
       "title": "设置",
-      "description": "通用、下载、命名与外观，按你的习惯来。",
+      "description": "修改下载位置、文件命名规则和应用配色。",
       "alt": "设置页，包含通用、下载、命名、外观与关于",
       "zoom": "放大查看设置界面"
     }
   },
   "appearance": {
     "eyebrow": "外观",
-    "title": "好看，<br>也可以很像你。",
-    "description": "十三套原创配色，挑一款喜欢的。白天清爽，夜晚柔和，也可以跟随系统壁纸取色。圆润的控件与通透的液态玻璃，让每次打开都很舒服。",
-    "label": "13 套配色 · 浅色、深色与纯黑",
+    "title": "挑个喜欢的配色",
+    "description": "BiliTools 内置 13 套配色，也能从系统壁纸中取色。点一下色块，看看下载面板会变成什么样。",
+    "label": "支持浅色、深色和纯黑模式",
     "region": "配色效果预览",
     "previewTitle": "下载与导出",
     "previewName": "蓝紫 · 日间",
@@ -156,9 +155,9 @@
     "download": "下载",
     "palettesLabel": "选择配色",
     "modesLabel": "预览明暗模式",
-    "light": "日间清新",
-    "dark": "夜间舒适",
-    "hint": "选个颜色，看看效果",
+    "light": "浅色",
+    "dark": "深色",
+    "hint": "试试点一下预览里的「下载」",
     "palettes": {
       "periwinkle": "蓝紫",
       "iris": "鸢尾",
@@ -176,27 +175,27 @@
     }
   },
   "download": {
-    "eyebrow": "下载",
-    "title": "精彩不止在线。<br>现在，带走喜欢。",
-    "description": "下载 BiliTools，把想看的内容存到手机里。",
+    "eyebrow": "Android 版",
+    "title": "下载 BiliTools",
+    "description": "支持 Android 10 及以上的手机和平板。",
     "mascot": "让小电视跳一下",
     "releaseLabel": "最新版本",
     "releasedPrefix": "发布于",
     "groupLabel": "下载 BiliTools",
-    "primary": "下载 BiliTools",
+    "primary": "下载 APK",
     "chooseLabel": "选择安装包",
-    "slow": "下载较慢？",
+    "slow": "下载慢？",
     "mirror": "使用国内备用线路",
     "viewLatest": "在 GitHub 查看最新版",
     "packageHint": "主流手机推荐 arm64-v8a，不确定时可选 universal 通用包。",
     "retry": "重新检查",
-    "guideTitle": "开始之前",
-    "requirementTitle": "Android 10 及以上",
-    "requirementText": "手机与平板均可安装。",
-    "packagesTitle": "功能相同，适配不同设备",
-    "packagesText": "各安装包的功能一致，区别在于处理器架构和文件大小。通用包包含全部四种架构，需要更多下载流量。",
-    "updateTitle": "后续更新，在应用内完成",
-    "updateText": "打开「设置 → 关于 → 检查更新」，自动匹配适合设备的安装包。",
+    "guideTitle": "安装与更新",
+    "installTitle": "安装 APK",
+    "installText": "下载完成后，在手机或平板上打开 APK 文件，按系统提示安装。",
+    "packagesTitle": "怎么选安装包？",
+    "packagesText": "大多数手机选 arm64-v8a。不确定设备架构时可选 universal，文件稍大，功能相同。",
+    "updateTitle": "在应用里检查更新",
+    "updateText": "打开「设置 → 关于 → 检查更新」，应用会自动匹配安装包。",
     "releaseNotes": "更新记录",
     "allReleases": "历史版本",
     "repository": "项目仓库",
@@ -205,7 +204,7 @@
   },
   "packages": {
     "title": "选择安装包",
-    "hint": "功能相同，选择适合设备的版本。",
+    "hint": "按设备的处理器架构选择，各版本功能相同。",
     "recommended": "推荐",
     "arm64": "64 位 ARM · 主流手机与平板",
     "armv7": "32 位 ARM · 较早的设备",
@@ -216,12 +215,12 @@
   },
   "faq": {
     "eyebrow": "问答",
-    "title": "还有疑问？",
-    "description": "这里整理了大家常问的问题。没找到答案，欢迎",
-    "feedback": "在 GitHub 反馈",
+    "title": "常见问题",
+    "description": "没找到答案？",
+    "feedback": "去 GitHub 提问",
     "login": {
       "question": "需要登录哔哩哔哩账号吗？",
-      "answer": "不登录也能解析和下载。登录后可选择账号支持的更多画质与音质，获取历史弹幕也需要登录。支持扫码、账号密码与短信验证码登录。"
+      "answer": "不登录也能解析和下载。登录后可以选择账号有权限使用的画质和音质，也可以获取历史弹幕。支持扫码、密码和短信验证码登录。"
     },
     "package": {
       "question": "该下载哪个安装包？",
@@ -233,7 +232,7 @@
     },
     "quality": {
       "question": "为什么有些画质或音质选不了？",
-      "answer": "可选的画质、音质和附加内容取决于视频或音频本身提供的内容，以及当前账号的权限。登录后可选择账号支持的更多画质与音质。"
+      "answer": "先看原视频或音频有没有提供这个选项。有些画质和音质需要登录，登录后能否选择取决于你的账号权限。"
     },
     "update": {
       "question": "如何更新到新版本？",
@@ -241,15 +240,15 @@
     },
     "privacy": {
       "question": "我的数据会被上传吗？",
-      "answer": "不会。登录凭证、设置与下载记录只保存在本机，应用不提供云端同步。诊断报告在本机生成，写入前隐藏登录凭据、IP 与账号 UID，由你预览后决定是否分享。"
+      "answer": "登录凭证、设置和下载记录只保存在本机，没有云端同步。诊断报告会先隐藏登录凭据、IP 和账号 UID，再写入本地文件。你可以预览报告，自己决定是否分享。"
     },
     "eggs": {
       "question": "App 里藏了彩蛋吗？",
-      "answer": "藏了不少。首页的小电视会说话，点它换一句；在输入框里打「干杯」试试；「设置 → 关于」里的小电视怕被戳，按住、拖动也各有反应；版本号连点几下会发生什么，用过安卓的你大概猜得到。剩下的，就交给你自己发现吧。"
+      "answer": "点一下首页的小电视，它会换句话说。也可以在输入框里试试「干杯」。到了「设置 → 关于」，试着戳一戳、长按或拖动小电视，再连点几下版本号。"
     }
   },
   "footer": {
-    "tagline": "一个免费开源的哔哩哔哩多媒体解析与下载工具。",
+    "tagline": "免费开源的 Android 哔哩哔哩下载工具。",
     "productTitle": "产品",
     "projectTitle": "项目",
     "source": "源码",
@@ -287,7 +286,7 @@
     "qualityAudio": "192K · M4A",
     "previewDownload": "下载",
     "celebrate": "好耶",
-    "celebrateMessage": "送你一份{name}色的好心情！",
+    "celebrateMessage": "选中了「{name}」配色。",
     "languageSuggestion": "本页面也有中文版。",
     "languageSuggestionAction": "切换到中文",
     "dismiss": "关闭"
