@@ -1,62 +1,72 @@
 import {
-  bundledRelease,
   defaultArchitecture,
   fetchLatestRelease,
   formatPackageSize,
   formatReleaseDate,
+  isMirrorReady,
+  latestReleasePage,
 } from './releases.js';
 import { pageLocale, t } from './i18n.js';
 import { createSplitButton } from './split-button.js';
 import { finishSelectionColors } from './expressive-buttons.js';
 
+const RECHECK_AFTER = 5 * 60 * 1000;
+
 export function createDownloads() {
   const section = document.querySelector('#download');
   const menu = document.querySelector('#package-menu');
+  const downloadGroup = section.querySelector('.split-button');
   const menuToggle = section.querySelector('.split-button-toggle');
   const choices = [...menu.querySelectorAll('[data-architecture]')];
   const splitButton = createSplitButton(menuToggle, menu);
+  const info = section.querySelector('.release-info');
   const version = section.querySelector('[data-release-version]');
-  const releaseLabel = section.querySelector('[data-release-label]');
   const publishedDate = section.querySelector('[data-release-date]');
   const status = section.querySelector('[data-release-status]');
   const retry = section.querySelector('[data-release-retry]');
+  const details = section.querySelector('.package-details');
   const packageSummary = section.querySelector('[data-package-summary]');
   const downloadLink = section.querySelector('[data-download-link]');
+  const mirror = section.querySelector('[data-mirror-download]');
+  const releaseActions = section.querySelector('.release-actions');
+  const releasePage = section.querySelector('[data-release-page]');
+  const releaseNotes = section.querySelector('[data-release-notes]');
   const lifecycle = new AbortController();
-  let release = bundledRelease;
+  const options = { signal: lifecycle.signal };
+  let release;
+  let checkedAt;
   let selectedArchitecture = defaultArchitecture;
+  let mirrorCheck;
 
-  function updatePackage() {
-    const asset = release.packages[selectedArchitecture];
-    for (const choice of choices) {
-      choice.setAttribute(
-        'aria-checked',
-        String(choice.dataset.architecture === selectedArchitecture),
-      );
-    }
-    finishSelectionColors(choices);
-    packageSummary.textContent = asset
-      ? `${selectedArchitecture} · ${formatPackageSize(asset.size)}`
-      : t('packageUnavailable');
-    if (asset) {
-      downloadLink.href = asset.acceleratedUrl;
-      downloadLink.removeAttribute('aria-disabled');
-      downloadLink.removeAttribute('tabindex');
-      downloadLink.setAttribute('aria-label', t('downloadLabel', { name: asset.name }));
-    } else {
-      downloadLink.removeAttribute('href');
-      downloadLink.removeAttribute('aria-label');
-      downloadLink.setAttribute('aria-disabled', 'true');
-      downloadLink.tabIndex = -1;
-    }
+  function cancelMirrorCheck() {
+    mirrorCheck?.abort();
+    mirrorCheck = undefined;
+    mirror.disabled = false;
+    status.textContent = '';
   }
 
-  function renderRelease(isLatest) {
+  function selectPackage(architecture) {
+    cancelMirrorCheck();
+    selectedArchitecture = architecture;
+    const asset = release.packages[architecture];
+    for (const choice of choices)
+      choice.setAttribute('aria-checked', String(choice.dataset.architecture === architecture));
+    finishSelectionColors(choices);
+    packageSummary.textContent = `${architecture} · ${formatPackageSize(asset.size)}`;
+    downloadLink.href = asset.downloadUrl;
+    downloadLink.setAttribute('aria-label', t('downloadLabel', { name: asset.name }));
+    downloadLink.removeAttribute('aria-disabled');
+    mirror.setAttribute('aria-label', t('mirrorLabel', { name: asset.name }));
+    details.hidden = false;
+    menuToggle.disabled = false;
+  }
+
+  function renderRelease() {
     version.textContent = release.version;
-    releaseLabel.textContent = t(isLatest ? 'releaseLatest' : 'releasePublished');
     publishedDate.dateTime = release.publishedAt;
     publishedDate.textContent = formatReleaseDate(release.publishedAt, pageLocale);
-    section.querySelector('[data-release-notes]').href = release.url;
+    releaseNotes.href = release.url;
+    info.hidden = false;
     for (const choice of choices) {
       const asset = release.packages[choice.dataset.architecture];
       const sizeLabel = choice.querySelector('[data-package-size]');
@@ -66,54 +76,125 @@ export function createDownloads() {
         ? t('packageBytes', { size: asset.size.toLocaleString(pageLocale) })
         : '';
     }
-    // 新版可能只上传了部分架构；始终让选中项、文件信息和下载直链来自同一发行版。
-    if (!release.packages[selectedArchitecture])
-      selectedArchitecture = choices.find((choice) => !choice.disabled)?.dataset.architecture;
-    menuToggle.disabled = !selectedArchitecture;
-    if (menuToggle.disabled && menu.matches(':popover-open')) menu.hidePopover();
-    if (choices.includes(document.activeElement) && document.activeElement.disabled)
-      choices.find((choice) => !choice.disabled)?.focus({ preventScroll: true });
-    updatePackage();
+    const available = choices.find((choice) => !choice.disabled);
+    if (!available) return false;
+    selectPackage(
+      release.packages[selectedArchitecture]
+        ? selectedArchitecture
+        : available.dataset.architecture,
+    );
+    return true;
   }
 
   async function refreshRelease() {
+    if (retry.disabled) return false;
+    cancelMirrorCheck();
+    release = undefined;
+    // 重试或重新检查时立即撤掉旧地址，慢网、失败、无脚本都不提供固定版本的 APK。
+    if (menu.matches(':popover-open')) menu.hidePopover();
+    menuToggle.disabled = true;
+    downloadLink.removeAttribute('href');
+    downloadLink.removeAttribute('aria-label');
+    downloadLink.setAttribute('aria-disabled', 'true');
+    downloadGroup.hidden = false;
+    releaseNotes.href = latestReleasePage;
+    info.hidden = true;
+    details.hidden = true;
+    releaseActions.hidden = true;
     retry.disabled = true;
     status.textContent = t('releaseChecking');
     try {
-      // 超时与组件销毁共用取消信号，避免断网时一直停在加载状态。
       release = await fetchLatestRelease(
-        AbortSignal.any([lifecycle.signal, AbortSignal.timeout(8000)]),
+        AbortSignal.any([lifecycle.signal, AbortSignal.timeout(15000)]),
       );
-      renderRelease(true);
-      status.textContent = Object.keys(release.packages).length ? '' : t('releaseNoAssets');
-      retry.hidden = true;
+      if (lifecycle.signal.aborted) return false;
+      checkedAt = Date.now();
+      if (renderRelease()) return true;
+      status.textContent = t('releaseNoAssets');
     } catch {
-      if (lifecycle.signal.aborted) return;
-      status.textContent = t('releaseFailed', { version: release.version });
-      retry.hidden = false;
+      if (lifecycle.signal.aborted) return false;
+      status.textContent = t('releaseFailed');
     } finally {
       retry.disabled = false;
     }
+    downloadGroup.hidden = true;
+    releaseActions.hidden = false;
+    return false;
   }
 
-  renderRelease(false);
+  async function startDownload(event) {
+    const useMirror = event.currentTarget === mirror;
+    cancelMirrorCheck();
+    // 刚查过版本时保持 GitHub 原生直链。久置页面先重新确认，不能擅自换架构下载。
+    const needsRefresh = Date.now() - checkedAt >= RECHECK_AFTER;
+    if (!useMirror && !needsRefresh) return;
+    event.preventDefault();
+    if (needsRefresh) {
+      const requested = selectedArchitecture;
+      if (!(await refreshRelease())) return;
+      if (requested !== selectedArchitecture) {
+        status.textContent = t('packageChanged');
+        return;
+      }
+    }
+    const asset = release.packages[selectedArchitecture];
+    if (!useMirror) {
+      location.assign(asset.downloadUrl);
+      return;
+    }
+
+    const check = new AbortController();
+    mirrorCheck = check;
+    mirror.disabled = true;
+    status.textContent = t('mirrorChecking');
+    try {
+      const ready = await isMirrorReady(
+        asset,
+        AbortSignal.any([check.signal, AbortSignal.timeout(8000)]),
+      );
+      if (check.signal.aborted) return;
+      status.textContent = ready ? '' : t('mirrorUnavailable');
+      if (ready) location.assign(asset.mirrorUrl);
+    } catch {
+      if (!check.signal.aborted) status.textContent = t('mirrorFailed');
+    } finally {
+      if (mirrorCheck === check) {
+        mirrorCheck = undefined;
+        mirror.disabled = false;
+      }
+    }
+  }
+
   menu.addEventListener(
     'click',
     (event) => {
       const choice = event.target.closest('[data-architecture]');
       if (!choice || choice.disabled) return;
-      selectedArchitecture = choice.dataset.architecture;
-      updatePackage();
+      selectPackage(choice.dataset.architecture);
       splitButton.close();
     },
-    { signal: lifecycle.signal },
+    options,
   );
-  retry.addEventListener('click', refreshRelease, { signal: lifecycle.signal });
+  // 脚本可用时优先让用户重新检查，静态页面则只显示 GitHub 最新版入口。
+  releasePage.classList.replace('button-filled', 'button-text');
+  releasePage.querySelector('span').textContent = t('openGitHub');
+  retry.hidden = false;
+  downloadLink.addEventListener('click', startDownload, options);
+  mirror.addEventListener('click', startDownload, options);
+  retry.addEventListener('click', refreshRelease, options);
+  window.addEventListener(
+    'pageshow',
+    (event) => {
+      if (event.persisted) void refreshRelease();
+    },
+    options,
+  );
   void refreshRelease();
 
   return {
     destroy() {
       lifecycle.abort();
+      mirrorCheck?.abort();
       splitButton.destroy();
     },
   };

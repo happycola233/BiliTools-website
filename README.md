@@ -1,6 +1,6 @@
 # BiliTools 静态网站
 
-面向使用者的功能介绍、真实界面展示与 APK 下载入口，提供简体中文（`/`）与英文（`/en/`）两个版本。网站采用原生 HTML / CSS / JavaScript，Vite 只负责开发服务和静态构建，不需要后端。下载区通过 GitHub Releases API 获取最新正式版，展示各架构的 APK 大小，并提供加速直链。
+面向使用者的功能介绍、真实界面展示与 APK 下载入口，提供简体中文（`/`）与英文（`/en/`）两个版本。网站采用原生 HTML / CSS / JavaScript，Vite 只负责开发服务和静态构建，不需要后端。下载区从 GitHub Releases API 获取最新正式版，默认从 GitHub 下载安装包，国内备用线路由用户手动选择。
 
 ## 开发与构建
 
@@ -37,6 +37,12 @@ npm test
 - **语言切换**：顶栏按钮链接到另一语言的同一页面并保留当前锚点，选择保存在 `localStorage`。浏览器首选语言与页面不一致且从未选择过时，提示条（宽屏位于左下角，窄屏位于底部居中）用对方语言提示可切换版本；关闭即视为留在当前语言。不做自动跳转，避免影响搜索引擎收录各语言页面。
 - **新增文案**：两个语言文件必须有完全相同的键，`npm test` 会校验键集合、运行时参数与模板渲染结果。
 
+## 搜索与分享
+
+- `scripts/i18n-pages.mjs` 中的 `PAGES` 定义两个页面的正式网址。每页分别生成规范链接、双向语言链接、Open Graph 和 SoftwareApplication 数据，默认语言为简体中文。页面标题来自各语言的 `meta.title`，与首屏标语独立。
+- 两张分享图 `public/assets/share-{zh,en}.png` 为 1200 × 630，使用对应语言的应用截图。更换首屏素材时一并检查分享图。运行 `npm run assets` 会从应用图标生成 `public/favicon.ico`。
+- 迁移正式域名时，同步更新 `PAGES`、`public/robots.txt` 和 `public/sitemap.xml`。本地预览仍指向正式网址。`npm run check` 会核对构建结果中的链接、语言、结构化数据、站点地图与图片尺寸。
+
 ## 内容与资源维护
 
 - `index.html`：页面模板，包括顶栏、首屏、功能卡片、界面展示、配色预览、下载、问答与页脚。核心内容直接存在于 HTML 中。
@@ -53,7 +59,7 @@ npm test
 - `src/palette-preview.js`：下载与导出预览面板，两行纯色圆形选色器点击后切换配色，悬停（触屏为按下）时色块从圆形微微鼓成九瓣饼干形；明暗胶囊只切换局部预览。预览中的输出类型支持点击、方向键和 Home / End，按压时展开并改变圆角，选择后更新格式说明。配色与卡片层次来自 App。
 - `src/palette-celebration.js`：预览下载按钮触发与当前配色呼应的全屏彩带，使用 `canvas-confetti` 模拟纸带翻转和下落；Canvas 位于平滑滚动容器外，不拦截操作。连点重新播放，结束、Escape、切换后台或减少动态效果时清理；减少动态效果时仅显示文字反馈。
 - `src/palettes.json`：Android 十三套主题的颜色角色快照。修改 App 配色后运行 `npm run palettes` 同步，也可通过 `npm run palettes -- <Android 项目根目录>` 指定位置；网站构建直接使用快照。
-- `src/releases.js`：GitHub API 请求、发行版数据校验、加速地址、文件大小与日期格式化，以及网络不可用时使用的已发布版本快照。
+- `src/releases.js` 负责校验 GitHub 发行版、生成同版本的两条下载地址、检查备用文件大小，以及格式化日期和文件大小。
 - `src/motion.js`：GSAP ScrollSmoother 的桌面平滑滚动、首屏截图轻微视差、区块进场与锚点定位，保留浏览器原生滚轮事件。
 - `src/screens.js`：截图清单与语言目录，生成脚本与页面共用。
 - `public/assets/`：截图、App 图标、矢量图标 sprite 和字体，可直接构建，无需重新生成。
@@ -79,12 +85,12 @@ python scripts/generate-font.py
 
 Android 仓库位于其他位置时，将项目根目录作为最后一个参数传入，例如 `python scripts/generate-font.py D:\Projects\BiliTools`。
 
-字体遵循 SIL Open Font License 1.1，完整文本见 `public/assets/licenses/Google-Sans-Flex-OFL.txt`，字体文件内的原始版权与许可证元数据亦予保留。
+英文区域缺少的弯引号、撇号等标点由系统界面字体补齐，避免中文字体的全角字宽。字体遵循 SIL Open Font License 1.1，完整文本见 `public/assets/licenses/Google-Sans-Flex-OFL.txt`，字体文件内的原始版权与许可证元数据亦予保留。
 
 ## 页面结构与交互
 
 - **顶栏**：参照 MD3 Expressive 悬浮工具栏的胶囊，不用描边，配一层柔和阴影与页面分开。容器带一丝主色：浅色近白，88% 不透明加强模糊，只让下方内容的颜色映上来；深色比页面高一档并保持不透明——浏览器按 8 位色深合成，模糊后的渐变只跨几个色阶，暗部会出现明显的色彩断层。系统要求减少透明效果时浅色也改用不透明底。左侧品牌，中间为带图标的页内导航（功能／界面／下载／问答），右侧为语言切换、明暗切换与 GitHub；内部按钮不再各自垫底色，只有当前阅读的区块带选中指示。窄于 1080px 时导航只保留文字，窄于 720px 时收起导航，窄于 400px 时语言按钮只保留图标。所有图标入口保留至少 44px 的点击区域。
-- **首屏**：占满一屏，只放首屏内容。左侧为标语、简介与操作按钮，右侧三张无边框截图（两侧微倾、中间居前）衬在柔和的 MD3E 形状上，全部直接放在页面底色上，不用卡片分隔；底部居中的「往下看看」提示下面还有内容。截图区域的宽度同时受列宽与可用高度约束，按宽度等比缩放（容器查询单位）。窄于 960px 时上下排列，「往下看看」紧跟文案，截图在下方露出。窄于 640px 时两个按钮并排成一组：「下载 BiliTools」占满剩余宽度，「查看源码」保持自身宽度，一行放不下两段文字时（英文，或极窄的屏幕）收成圆形的 GitHub 图标按钮；截图紧接着露出，因此省去「往下看看」。
+- **首屏**在桌面端左右排布，文案和操作在左，三张应用截图在右。窄于 960px 时上下排列。窄于 640px 时标语、简短用途、下载按钮和系统要求居中，源码入口保留在顶栏。居中的番剧解析截图放大，两侧截图退到后方，省去「往下看看」。
 - **功能卡片**：标题下方先列出支持解析的内容类型，再是六张不同配色的色块卡片（分享即解析、高规格音画质、完整导出、批量下载、13 种界面语言、数据留在本机），每张以 MD3E 形状作为图标容器；标题保持同一高度，编号、格式等附加信息贴底。MD3E 形状只用在首屏背景与这些图标容器上，其余区域不作装饰。
 - **界面展示与放大查看**：见 `src/showcase.js` 与 `src/screenshot-viewer.js`。弹窗采用原生 `<dialog>` 管理焦点，尺寸由视口决定；图片解码后滑移淡入，快速切换只呈现最新请求，支持方向键与 Escape。
 - **问答**：原生 `<details>` 组成的分段列表，首尾外角更圆，展开项四角变圆并与相邻项拉开距离，高度按弹簧曲线展开（见 `src/faq.js`）。整项是一个可点击的表面：悬停色与水波纹铺满整项，只用整项的圆角裁切，展开后标题行周围不会再出现一圈内层圆角；水波纹仍插在 `<summary>` 内（收起的 `<details>` 不渲染其余内容），由整项负责定位与裁切。
@@ -95,13 +101,14 @@ Android 仓库位于其他位置时，将项目根目录作为最后一个参数
 
 ## 发行版与下载
 
-- 每次打开页面请求一次 `https://api.github.com/repos/happycola233/BiliTools/releases/latest`，使用 GitHub REST API `2026-03-10` 版本，不需要令牌。GitHub 支持浏览器跨域读取；请求超时为 8 秒，失败后可手动重试，切换架构不重复请求。
-- 最新版本号与发布日期来自发行版；安装包从已上传的 `BiliTools-…-{架构}.apk` 资产中匹配。使用 `browser_download_url` 核验资产来源，加速直链使用 `https://files.happycola.top/bilitools/` 加实际文件名。镜像需同步同名文件；项目仓库与发行记录保留独立入口。
+- 访问页面时从 `https://api.github.com/repos/happycola233/BiliTools/releases/latest` 获取最新正式版，超时为 15 秒。版本只来自 GitHub，无需维护额外的版本文件。切换架构沿用当次结果，超过 5 分钟再点击下载会先复查版本，从浏览器前进后退缓存恢复页面时也会复查。
+- 主按钮直接使用 GitHub 的 `browser_download_url`。只接受本仓库已上传的 `BiliTools-{标签}-{架构}.apk`，文件名、下载地址与发行标签必须一致。国内备用线路位于主按钮下方，跟随同一个安装包。
+- 发布时将与 GitHub 完全相同的 APK 上传至 `https://files.happycola.top/bilitools/`。只有选择备用线路才对所选文件发送一次 `HEAD` 请求，超时为 8 秒。文件站需要允许官网跨域读取，并返回 200 和与 GitHub 一致的 `Content-Length`。这一步只检查可用性与大小。文件未同步或检查失败时提示使用 GitHub。
 - 文件大小直接读取资产的 `size` 字节数，以 MiB（1 MiB = 1,048,576 字节）显示，每个选项均可查看；悬停大小可查看准确字节数。无需对安装包逐个发送探测请求。
-- 支持 `arm64-v8a`、`armeabi-v7a`、`universal`、`x86` 和 `x86_64`。M3 Expressive 分体按钮的主操作直接下载，独立的展开按钮打开架构选择菜单，每项展示说明与大小。菜单使用原生 `popover="auto"` 和 `menuitemradio` 语义，支持上下方向键、Home / End、Enter / Space、Escape、Tab 与点击外部关闭；选择后更新加速下载直链。新版缺少某种架构时会禁用对应选项，不混用旧版安装包；完全没有 APK 时禁用下载及展开按钮。
+- 支持 `arm64-v8a`、`armeabi-v7a`、`universal`、`x86` 和 `x86_64`。架构菜单使用原生 `popover="auto"` 和 `menuitemradio` 语义，支持上下方向键、Home / End、Enter / Space、Escape、Tab 与点击外部关闭。缺少的架构会禁用，复查时若所选架构已不可用，需重新选择后再下载。
 - 分体按钮采用 M3 Expressive Medium 尺寸（高 56px）：左段为图标加单行标签「下载 BiliTools」，右段为下拉箭头，两段之间留 2px 缝隙；内侧小圆角在悬停或按下时变大，展开菜单时右段变为圆形并旋转箭头。当前安装包与大小显示在按钮下方的辅助说明中，切换架构后随之更新。菜单位于浏览器顶层，打开期间跟踪平滑滚动中的按钮位置，并根据视口空间向上或向下展开；菜单焦点不会触发页面平滑滚动。
-- 初始展示已核验的发行版快照（当前为 v4.0），只有 API 成功返回后才标记为「最新版本」，成功后不再显示额外状态提示。请求失败保留明确版本号的可用下载；关闭 JavaScript 时也可直接下载快照中的 arm64-v8a 包。发布新版不影响在线自动更新；若要更新离线兜底版本，只需修改 `src/releases.js` 中的快照，构建时 i18n 插件会据此生成两个页面中的静态版本号、日期、大小与链接。
-- 项目仓库、当前更新记录、历史版本与安装说明保留独立入口。`npm test` 覆盖新版文件匹配、架构缺失、异常响应、下载域名、大小单位、静态下载与快照的一致性，以及多语言文案的完整性。
+- 检查中不提供 APK。接口失败或最新正式版缺少安装包时提供「重新检查」和「前往 GitHub」。关闭 JavaScript 时只提供 [GitHub 最新发布页](https://github.com/happycola233/BiliTools/releases/latest)。两种语言都不内置固定版本号或安装包直链。
+- 项目仓库、当前更新记录、历史版本与安装说明保留独立入口。`npm test` 覆盖包名和架构匹配、异常响应、下载来源、备用文件大小、无脚本入口及多语言文案。
 
 接口、架构与组件参考：[GitHub 最新发行版 API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)、[Android ABI 说明](https://developer.android.com/ndk/guides/abis)、[M3 Expressive Split button](https://m3.material.io/components/split-button)、[WAI-ARIA 菜单按钮模式](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)、[WAI-ARIA 标签页模式](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)、[Google 多语言网站指南](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)。Material 当前尚未提供 Expressive split button 的官方 Web 实现，本站沿用原生 HTML / CSS / JavaScript 实现交互与设计规范。
 

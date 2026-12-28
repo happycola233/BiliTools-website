@@ -10,12 +10,25 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f5f4fa" />
     <meta name="description" content="{{meta.description}}" />
+    <link rel="canonical" href="{{seo.canonical}}" />
+    <link rel="alternate" hreflang="zh-CN" href="{{seo.zh}}" />
+    <link rel="alternate" hreflang="en" href="{{seo.en}}" />
+    <link rel="alternate" hreflang="x-default" href="{{seo.zh}}" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BiliTools" />
+    <meta property="og:url" content="{{seo.canonical}}" />
     <meta property="og:title" content="{{meta.title}}" />
     <meta property="og:description" content="{{meta.ogDescription}}" />
     <meta property="og:locale" content="{{meta.ogLocale}}" />
+    <meta property="og:image" content="{{seo.image}}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{meta.imageAlt}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{{seo.software}}</script>
     <title>{{meta.title}}</title>
-    <link rel="icon" type="image/png" href="/assets/icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon.png" />
+    <link rel="icon" type="image/x-icon" sizes="48x48" href="/favicon.ico" />
     <link
       rel="preload"
       href="/assets/google-sans-flex.woff2"
@@ -114,7 +127,10 @@
                     <path d="M5 11C56 1 130 2 215 9" /></svg></span
                 >{{hero.titleTail}}
               </h1>
-              <p class="hero-description">{{hero.description}}</p>
+              <p class="hero-description">
+                <span class="hero-intro">{{hero.description}}</span>
+                <span class="hero-summary">{{hero.summary}}</span>
+              </p>
               <div class="hero-actions">
                 <a class="button button-filled expressive-button" href="#download"
                   ><svg class="icon" aria-hidden="true">
@@ -205,7 +221,7 @@
                       /assets/screens/{{screens.dir}}/02-anime-dark-720.webp  720w,
                       /assets/screens/{{screens.dir}}/02-anime-dark.jpg      1440w
                     "
-                    sizes="(min-width: 960px) 220px, 30vw"
+                    sizes="(min-width: 960px) 220px, (max-width: 639px) 40vw, 30vw"
                   />
                   <img
                     src="/assets/screens/{{screens.dir}}/02-anime-light-720.webp"
@@ -213,7 +229,7 @@
                       /assets/screens/{{screens.dir}}/02-anime-light-720.webp  720w,
                       /assets/screens/{{screens.dir}}/02-anime-light.jpg      1440w
                     "
-                    sizes="(min-width: 960px) 220px, 30vw"
+                    sizes="(min-width: 960px) 220px, (max-width: 639px) 40vw, 30vw"
                     alt="{{hero.altAnime}}"
                     width="1440"
                     height="3200"
@@ -1139,24 +1155,20 @@
                 <p class="section-eyebrow">{{download.eyebrow}}</p>
                 <h2 id="download-heading">{{download.title}}</h2>
                 <p class="download-description">{{download.description}}</p>
-                <p class="release-info">
+                <p class="release-info" hidden>
                   <span class="release-chip"
-                    ><span data-release-label>{{download.releaseLabel}}</span>
-                    <strong data-release-version>{{release.version}}</strong></span
+                    >{{download.releaseLabel}} <strong data-release-version></strong></span
                   >
                   <span class="release-date"
-                    >{{download.releasedPrefix}}
-                    <time data-release-date datetime="{{release.publishedAt}}"
-                      >{{release.date}}</time
-                    ></span
+                    >{{download.releasedPrefix}} <time data-release-date></time></span
                   >
                 </p>
                 <div class="download-actions">
-                  <div class="split-button" role="group" aria-label="{{download.groupLabel}}">
+                  <div class="split-button" role="group" aria-label="{{download.groupLabel}}" hidden>
                     <a
                       class="split-button-primary expressive-button"
                       data-download-link
-                      href="{{release.downloadUrl}}"
+                      aria-disabled="true"
                       ><svg class="icon" aria-hidden="true">
                         <use href="/assets/icons.svg#download"></use></svg
                       ><span>{{download.primary}}</span></a
@@ -1184,31 +1196,51 @@
                       </svg>
                     </button>
                   </div>
-                  <p class="package-summary">
-                    <span>{{download.packageLabel}}</span>
-                    <strong data-package-summary aria-live="polite">{{release.summary}}</strong>
-                  </p>
-                  <p class="package-hint">{{download.packageHint}}</p>
+                  <div class="package-details" hidden>
+                    <p class="package-summary">
+                      <span
+                        ><svg class="icon small" aria-hidden="true">
+                          <use href="/assets/icons.svg#github"></use></svg
+                        >GitHub</span
+                      >
+                      <strong data-package-summary aria-live="polite"></strong>
+                    </p>
+                    <p class="mirror-option">
+                      {{download.slow}}
+                      <button type="button" data-mirror-download>
+                        {{download.mirror}}
+                        <svg class="icon small" aria-hidden="true">
+                          <use href="/assets/icons.svg#download"></use>
+                        </svg>
+                      </button>
+                    </p>
+                  </div>
+                  <p class="release-status" data-release-status role="status"></p>
+                  <div class="release-actions">
+                    <button
+                      type="button"
+                      class="button button-filled expressive-button"
+                      data-release-retry
+                      hidden
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#update"></use>
+                      </svg>
+                      {{download.retry}}
+                    </button>
+                    <a
+                      class="button button-filled expressive-button"
+                      data-release-page
+                      href="{{release.latestUrl}}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      ><svg class="icon" aria-hidden="true">
+                        <use href="/assets/icons.svg#github"></use></svg
+                      ><span>{{download.viewLatest}}</span></a
+                    >
+                  </div>
+                  <noscript><p class="package-hint">{{download.packageHint}}</p></noscript>
                 </div>
-                <div class="release-status">
-                  <p data-release-status role="status"></p>
-                  <button
-                    type="button"
-                    class="button button-text expressive-button"
-                    data-release-retry
-                    hidden
-                  >
-                    {{download.retry}}
-                  </button>
-                </div>
-                <noscript
-                  ><p class="download-meta">
-                    {{download.noscriptLead}} {{release.version}} {{download.noscriptTail}}
-                    <a href="https://github.com/happycola233/BiliTools/releases/latest"
-                      >{{download.noscriptLink}}</a
-                    >{{download.noscriptEnd}}
-                  </p></noscript
-                >
               </div>
               <div class="install-card reveal">
                 <h3>{{download.guideTitle}}</h3>
@@ -1245,7 +1277,7 @@
                   <a
                     class="chip-link expressive-button"
                     data-release-notes
-                    href="{{release.url}}"
+                    href="{{release.latestUrl}}"
                     target="_blank"
                     rel="noopener noreferrer"
                     >{{download.releaseNotes}}<svg class="icon small" aria-hidden="true">

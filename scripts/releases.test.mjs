@@ -3,11 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  bundledRelease,
   defaultArchitecture,
   fetchLatestRelease,
   formatPackageSize,
   formatReleaseDate,
+  isMirrorReady,
+  latestReleasePage,
   parseRelease,
   repositoryUrl,
 } from '../src/releases.js';
@@ -34,7 +35,7 @@ function releaseFixture(version = 'v3.1') {
   };
 }
 
-test('a new release updates all five architectures and accelerated download links', () => {
+test('a new release updates all five GitHub and mirror download links', () => {
   const release = parseRelease(releaseFixture());
   assert.equal(release.version, 'v3.1');
   assert.equal(release.url, `${repositoryUrl}/releases/tag/v3.1`);
@@ -43,19 +44,17 @@ test('a new release updates all five architectures and accelerated download link
     const asset = release.packages[architecture];
     assert.equal(asset.name, `BiliTools-v3.1-${architecture}.apk`);
     assert.equal(asset.size, 70_000_000 + index);
-    assert.equal(asset.acceleratedUrl, `https://files.happycola.top/bilitools/${asset.name}`);
+    assert.equal(asset.downloadUrl, `${repositoryUrl}/releases/download/v3.1/${asset.name}`);
+    assert.equal(asset.mirrorUrl, `https://files.happycola.top/bilitools/${asset.name}`);
   }
 });
 
-test('uses actual asset filenames when a tag and package version are named differently', () => {
+test('excludes older filenames and assets linked to another release', () => {
   const data = releaseFixture();
-  data.tag_name = 'android/3.1';
-  const release = parseRelease(data);
-  assert.equal(release.url, `${repositoryUrl}/releases/tag/android%2F3.1`);
-  assert.equal(
-    release.packages['arm64-v8a'].acceleratedUrl,
-    'https://files.happycola.top/bilitools/BiliTools-v3.1-arm64-v8a.apk',
-  );
+  data.assets[0].name = 'BiliTools-v3.0-arm64-v8a.apk';
+  data.assets[0].browser_download_url = `${repositoryUrl}/releases/download/v3.1/${data.assets[0].name}`;
+  data.assets[1].browser_download_url = `${repositoryUrl}/releases/download/v3.0/${data.assets[1].name}`;
+  assert.deepEqual(Object.keys(parseRelease(data).packages), architectures.slice(2));
 });
 
 test('missing architectures never inherit old release downloads', () => {
@@ -123,18 +122,17 @@ test('release dates keep a space between digits and Chinese characters', () => {
   assert.equal(formatReleaseDate(date, 'en'), 'November 5, 2026');
 });
 
-test('the static no-JavaScript download matches the bundled release snapshot', async () => {
+test('without JavaScript the only primary action opens GitHub latest, never a pinned APK', async () => {
   const template = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const asset = bundledRelease.packages[defaultArchitecture];
   for (const { locale } of PAGES) {
     const html = renderPage(template, locale, loadLocale(websiteRoot, locale));
-    for (const value of [
-      asset.acceleratedUrl,
-      formatPackageSize(asset.size),
-      bundledRelease.version,
-    ]) {
-      assert.ok(html.includes(value), `${locale}: static download differs from snapshot: ${value}`);
-    }
+    assert.doesNotMatch(html, /\.apk\b|\/releases\/download\//i);
+    const primary = html.match(/<a\b[^>]*data-download-link[^>]*>/)[0];
+    assert.doesNotMatch(primary, /\bhref=/);
+    assert.match(primary, /aria-disabled="true"/);
+    const latest = html.match(/<a\b[^>]*data-release-page[^>]*>/)[0];
+    assert.ok(latest.includes(`href="${latestReleasePage}"`));
+    assert.doesNotMatch(latest, /\bhidden\b/);
     assert.match(
       html,
       new RegExp(`data-architecture="${defaultArchitecture}"\\s+aria-checked="true"`),
@@ -148,10 +146,31 @@ test('requests GitHub latest metadata without credentials and passes its abort s
     assert.equal(url, 'https://api.github.com/repos/happycola233/BiliTools/releases/latest');
     assert.equal(options.headers.Accept, 'application/vnd.github+json');
     assert.equal(options.headers.Authorization, undefined);
+    assert.equal(options.cache, 'no-store');
     assert.equal(options.signal, controller.signal);
     return Response.json(releaseFixture());
   });
   assert.equal((await fetchLatestRelease(controller.signal)).version, 'v3.1');
+});
+
+test('the mirror must serve the selected file with the exact GitHub size', async (t) => {
+  const asset = parseRelease(releaseFixture()).packages[defaultArchitecture];
+  const { signal } = new AbortController();
+  for (const [status, length, expected] of [
+    [200, asset.size, true],
+    [404, asset.size, false],
+    [200, asset.size - 1, false],
+    [200, undefined, false],
+  ]) {
+    t.mock.method(globalThis, 'fetch', async (url, options) => {
+      assert.equal(url, asset.mirrorUrl);
+      assert.deepEqual(options, { method: 'HEAD', cache: 'no-store', redirect: 'error', signal });
+      const headers = length ? { 'content-length': String(length) } : {};
+      return new Response(null, { status, headers });
+    });
+    assert.equal(await isMirrorReady(asset, signal), expected);
+    t.mock.restoreAll();
+  }
 });
 
 test('HTTP errors, malformed JSON and unavailable networks reject for the UI to handle', async (t) => {

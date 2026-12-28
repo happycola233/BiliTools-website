@@ -5,11 +5,39 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 import { PAGES } from './i18n-pages.mjs';
+import { latestReleasePage } from '../src/releases.js';
+import { LOCALE_SCREEN_DIRS } from '../src/screens.js';
 
 const websiteRoot = fileURLToPath(new URL('../', import.meta.url));
 const buildRoot = path.join(websiteRoot, 'dist');
 const sprite = await readFile(path.join(buildRoot, 'assets/icons.svg'), 'utf8');
 const pagePaths = PAGES.map(({ entry }) => path.join(buildRoot, entry));
+const pageUrls = PAGES.map(({ url }) => url);
+const alternates = [...PAGES, { locale: 'x-default', url: pageUrls[0] }];
+const robots = await readFile(path.join(buildRoot, 'robots.txt'), 'utf8');
+const sitemap = await readFile(path.join(buildRoot, 'sitemap.xml'), 'utf8');
+assert.ok(robots.includes(`Sitemap: ${new URL('/sitemap.xml', pageUrls[0])}`));
+assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]), pageUrls);
+
+async function checkMetadata(html, { entry, locale, url }) {
+  assert.ok(html.includes(`<link rel="canonical" href="${url}"`), `${entry}: wrong canonical`);
+  for (const { locale: lang, url: href } of alternates) {
+    const link = `rel="alternate" hreflang="${lang}" href="${href}"`;
+    assert.ok(html.includes(link), `${entry}: missing ${lang}`);
+  }
+  const metadata = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(metadata, `${entry}: missing JSON-LD`);
+  const software = JSON.parse(metadata[1]);
+  assert.equal(software['@type'], 'SoftwareApplication');
+  assert.equal(software.url, url);
+  assert.equal(software.downloadUrl, latestReleasePage);
+  const image = `assets/share-${LOCALE_SCREEN_DIRS[locale]}.png`;
+  assert.equal(software.image, new URL('/' + image, url).href);
+  assert.ok(html.includes(`property="og:image" content="${software.image}"`));
+  assert.ok(html.includes(`property="og:url" content="${url}"`));
+  const { width, height } = await sharp(path.join(buildRoot, image)).metadata();
+  assert.deepEqual([width, height], [1200, 630]);
+}
 
 /** animation 简写中除动画名以外可能出现的关键字。 */
 const ANIMATION_KEYWORDS = new Set(
@@ -29,6 +57,8 @@ for (const [index, pagePath] of pagePaths.entries()) {
   const pageDirectory = path.dirname(pagePath);
   assert.ok(html.includes(`<html lang="${locale}">`), `${entry}: unexpected html lang`);
   assert.ok(!/\{\{[\w.-]+\}\}/.test(html), `${entry}: unrendered i18n placeholder`);
+  assert.doesNotMatch(html, /\.apk\b|\/releases\/download\//i, `${entry}: static APK link`);
+  await checkMetadata(html, PAGES[index]);
 
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length, `${entry}: HTML IDs must be unique`);
@@ -45,7 +75,7 @@ for (const [index, pagePath] of pagePaths.entries()) {
       if (/^https?:/.test(url)) {
         assert.ok(
           /^https:\/\/github\.com\/happycola233\/BiliTools(?:[\/#]|$)/.test(url) ||
-            /^https:\/\/files\.happycola\.top\/bilitools\/BiliTools-[\w.+-]+\.apk$/.test(url),
+            pageUrls.includes(url),
           `${entry}: unexpected external link ${url}`,
         );
         continue;

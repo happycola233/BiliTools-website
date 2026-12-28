@@ -219,6 +219,11 @@
   text-size-adjust: 100%;
 }
 
+/* 拉丁子集没有弯引号，英文标点回退到系统西文字体，避免撇号占满一个汉字宽度。 */
+[lang|='en'] {
+  font-family: 'Google Sans Flex', system-ui, sans-serif;
+}
+
 /* 系统偏好和手动切换指向同一套深色令牌，截图由 main.js 同步。 */
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -786,6 +791,9 @@ h1 {
   flex-wrap: wrap;
   gap: 12px;
   margin-top: clamp(24px, 4svh, 40px);
+}
+.hero-summary {
+  display: none;
 }
 .hero-meta {
   margin-top: 18px;
@@ -1492,6 +1500,11 @@ h1 {
 
 /* ───────────────────────── 下载 ───────────────────────── */
 
+/* 把区块间距留在锚点上方，点击首屏下载后为按钮和备用线路留出空间。 */
+#download {
+  margin-top: var(--section-space);
+  padding-top: 0;
+}
 .download-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -1510,6 +1523,7 @@ h1 {
   font-size: clamp(2rem, 1.3rem + 2vw, 3rem);
 }
 .download-description {
+  text-wrap: balance;
   margin-top: 14px;
   color: color-mix(in srgb, var(--on-primary-container) 78%, transparent);
   font-size: 1.0625rem;
@@ -1578,6 +1592,7 @@ h1 {
 }
 .download-actions {
   margin-top: 24px;
+  container: download-actions / inline-size;
 }
 /* M3 Expressive 分体按钮（Medium，56dp）：单行标签，前后两段之间留 2dp 缝隙，
    内侧小圆角在悬停或按下时变大，展开菜单时右段变为圆形。 */
@@ -1612,10 +1627,6 @@ h1 {
   font-weight: 600;
   white-space: nowrap;
 }
-.split-button:has(.split-button-toggle[hidden]) .split-button-primary {
-  --button-shape: var(--split-radius);
-  --button-pressed-shape: var(--corner-medium);
-}
 .split-button-toggle {
   --button-shape: var(--corner-extra-small) var(--split-radius) var(--split-radius)
     var(--corner-extra-small);
@@ -1629,7 +1640,7 @@ h1 {
   transition: transform var(--motion-shape);
 }
 @media (hover: hover) {
-  .split-button-primary:hover,
+  .split-button-primary[href]:hover,
   .split-button-toggle:hover:not(:disabled) {
     background: color-mix(in srgb, var(--primary), var(--on-primary) 10%);
   }
@@ -1646,46 +1657,137 @@ h1 {
 .package-summary {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 4px 10px;
   margin-top: 18px;
   font-size: 0.9375rem;
 }
 .package-summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: color-mix(in srgb, var(--on-primary-container) 72%, transparent);
+}
+.package-summary span::after {
+  content: '';
+  width: 1px;
+  height: 1em;
+  margin-left: 5px;
+  background: color-mix(in srgb, var(--on-primary-container) 25%, transparent);
 }
 .package-summary strong {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.package-hint {
-  margin-top: 4px;
+.package-hint,
+.mirror-option {
+  margin-top: 6px;
   color: color-mix(in srgb, var(--on-primary-container) 72%, transparent);
   font-size: 0.875rem;
 }
-.download-actions [aria-disabled='true'] {
+.mirror-option {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mirror-option button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 650;
+}
+.mirror-option button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.download-actions :is([aria-disabled='true'], :disabled) {
   opacity: 0.5;
   pointer-events: none;
 }
+@container download-actions (width < 280px) {
+  .split-button-primary {
+    padding-inline: 12px;
+    font-size: 0.9375rem;
+    gap: 6px;
+  }
+  .split-button-toggle {
+    flex-basis: 46px;
+  }
+}
 .release-status {
+  color: color-mix(in srgb, var(--on-primary-container) 78%, transparent);
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}
+.split-button:not([hidden]) ~ .release-status:not(:empty) {
+  margin-top: 12px;
+}
+.release-status:not(:empty) + .release-actions {
+  margin-top: 16px;
+}
+.release-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 8px;
-  margin-top: 8px;
-  font-size: 0.875rem;
+  gap: 12px;
 }
-.release-status:has([data-release-status]:empty) {
-  display: none;
+.release-actions .button {
+  --button-shape: 26px;
+  min-height: 52px;
+  max-width: 100%;
+  gap: 8px;
+  white-space: normal;
 }
-.download-meta {
-  margin-top: 12px;
-  font-size: 0.875rem;
+.release-actions .button-filled {
+  padding-inline: 24px;
 }
-.download-meta a {
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.release-actions .button-text {
+  padding-inline: 10px;
+  font-size: 0.9375rem;
+}
+.release-actions .icon {
+  width: 20px;
+  height: 20px;
+}
+@container download-actions (width < 520px) {
+  .release-status {
+    white-space: pre-line;
+    text-wrap: balance;
+  }
+}
+@container download-actions (width < 300px) {
+  .release-actions {
+    gap: 6px;
+  }
+  .release-actions .button {
+    --button-shape: 24px;
+    min-height: 48px;
+    gap: 6px;
+    font-size: 0.9375rem;
+  }
+  .release-actions .button-filled {
+    padding-inline: 18px;
+  }
+  .release-actions .button-text {
+    padding-inline: 6px;
+  }
+  .release-actions .button-text .icon {
+    display: none;
+  }
+}
+@media (max-height: 760px) {
+  .download-card,
+  .install-card {
+    padding-block: 28px;
+  }
+  .download-mascot {
+    --mascot-size: 64px;
+    margin-bottom: 16px;
+  }
 }
 .install-card {
   display: flex;
@@ -2284,24 +2386,77 @@ h1 {
     min-height: 60px;
     padding: 8px 8px 8px 14px;
   }
-  /* 手机上两个按钮并排成一组：主按钮占满剩余宽度，「查看源码」保持自身宽度。 */
-  .hero-actions {
-    container: hero-actions / inline-size;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .hero-actions .button {
-    padding-inline: 20px;
-  }
-  .hero-actions .button-filled {
-    flex: 1 1 auto;
-  }
-  /* 截图紧接着在下方露出，手机上不再需要「往下看看」。 */
+  /* 手机顶栏已常驻源码入口，首屏只保留下载操作。 */
+  .hero-eyebrow,
+  .hero-intro,
+  .hero-actions .button-tonal,
   .scroll-cue {
     display: none;
   }
+  .hero-copy {
+    padding-top: clamp(4px, 2svh, 24px);
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.75rem, min(13.8vw, 6.8svh), 4rem);
+    line-height: 1.16;
+    /* 两行都以全角标点收尾，按汉字的视觉中心对齐。 */
+    padding-inline-start: 0.55em;
+  }
+  :lang(en) .hero h1 {
+    font-size: clamp(2.5rem, 12vw, 3.75rem);
+    padding-inline-start: 0;
+    line-height: 1.05;
+  }
+  .hero-description {
+    max-width: 21em;
+    margin: clamp(20px, 3svh, 28px) auto 0;
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+  .hero-summary {
+    display: inline;
+  }
+  .hero-actions {
+    justify-content: center;
+    margin-top: clamp(20px, 3svh, 28px);
+  }
+  .hero-actions .button-filled {
+    min-width: min(100%, 216px);
+    font-size: 1.0625rem;
+  }
+  .hero-meta {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+  }
+  /* 番剧解析界面作为主图，两侧的下载界面后移，合成一个视觉整体。 */
   .hero-visual {
-    margin-top: 36px;
+    grid-row: 2;
+    width: min(94%, 450px);
+    margin-top: clamp(32px, 5svh, 52px);
+    aspect-ratio: 1;
+  }
+  .hero-device-anime {
+    top: 2cqw;
+    left: 28.5cqw;
+    width: 43cqw;
+    border-radius: 5.7cqw;
+  }
+  .hero-device-options,
+  .hero-device-downloads {
+    top: 14cqw;
+    width: 35cqw;
+  }
+  :is(.hero-device-options, .hero-device-downloads) img {
+    opacity: 0.88;
+  }
+  .hero-device-options {
+    left: 3cqw;
+    rotate: -8deg;
+  }
+  .hero-device-downloads {
+    right: 3cqw;
+    rotate: 8deg;
   }
   .content-strip ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2319,6 +2474,13 @@ h1 {
     flex-direction: column;
     align-items: flex-start;
   }
+  .feature-privacy .button {
+    max-width: 100%;
+    padding-inline: 14px;
+    gap: 6px;
+    white-space: normal;
+    text-align: center;
+  }
   .showcase {
     --slide-width: 56vw;
     border-radius: var(--corner-extra-large-increased);
@@ -2335,31 +2497,17 @@ h1 {
   .install-card {
     border-radius: var(--corner-extra-large-increased);
   }
+  .download-description {
+    display: none;
+  }
+  .release-info {
+    margin-top: 22px;
+  }
   .palette-list {
     gap: 14px 2px;
   }
   .footer-bottom {
     flex-direction: column;
-  }
-}
-/* 一行放不下两个带文字的按钮时，「查看源码」收成圆形图标按钮（链接的 aria-label 仍是完整文字）。
-   阈值取两个按钮的实测总宽：中文约 314px，英文标签更长，约 388px。 */
-@container hero-actions (width < 316px) {
-  .hero-actions .button-tonal {
-    width: 56px;
-    padding: 0;
-  }
-  .hero-actions .button-tonal span {
-    display: none;
-  }
-}
-@container hero-actions (width < 390px) {
-  :lang(en) .hero-actions .button-tonal {
-    width: 56px;
-    padding: 0;
-  }
-  :lang(en) .hero-actions .button-tonal span {
-    display: none;
   }
 }
 @media (max-width: 400px) {
@@ -2373,6 +2521,15 @@ h1 {
   }
   .brand {
     font-size: 1.125rem;
+  }
+}
+@media (max-width: 359px) {
+  .download-card,
+  .install-card {
+    padding-inline: 20px;
+  }
+  .download-card h2 {
+    font-size: 1.875rem;
   }
 }
 

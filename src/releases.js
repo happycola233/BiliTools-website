@@ -1,36 +1,10 @@
 export const repositoryUrl = 'https://github.com/happycola233/BiliTools';
-const latestReleaseUrl = 'https://api.github.com/repos/happycola233/BiliTools/releases/latest';
-const acceleratedDownloadBase = 'https://files.happycola.top/bilitools/';
-const apkPattern = /^BiliTools-[\w.+-]+-(arm64-v8a|armeabi-v7a|universal|x86|x86_64)\.apk$/;
+export const latestReleasePage = `${repositoryUrl}/releases/latest`;
+const latestReleaseApi = 'https://api.github.com/repos/happycola233/BiliTools/releases/latest';
+const mirrorBase = 'https://files.happycola.top/bilitools/';
+const apkPattern = /^BiliTools-([\w.+-]+)-(arm64-v8a|armeabi-v7a|universal|x86|x86_64)\.apk$/;
 
 export const defaultArchitecture = 'arm64-v8a';
-
-// 2026-11-24 核对过的发行版快照（GitHub 资产大小与加速镜像一致）：首次加载和网络不可用时仍能下载，
-// 界面不将它标为最新。构建时 i18n 插件也用它生成关闭 JavaScript 时的静态下载链接。
-export const bundledRelease = {
-  version: 'v4.0',
-  publishedAt: '2026-11-22T10:47:25Z',
-  url: `${repositoryUrl}/releases/tag/v4.0`,
-  packages: Object.fromEntries(
-    [
-      ['arm64-v8a', 73739912],
-      ['armeabi-v7a', 72922777],
-      ['universal', 157022106],
-      ['x86', 77389462],
-      ['x86_64', 78704063],
-    ].map(([architecture, size]) => {
-      const name = `BiliTools-v4.0-${architecture}.apk`;
-      return [
-        architecture,
-        {
-          name,
-          size,
-          acceleratedUrl: `${acceleratedDownloadBase}${name}`,
-        },
-      ];
-    }),
-  ),
-};
 
 export function formatPackageSize(bytes) {
   return `${(bytes / 1024 ** 2).toFixed(1)} MiB`;
@@ -59,45 +33,56 @@ export function parseRelease(data) {
   )
     throw new Error('Invalid release metadata');
 
+  // Android 发布流程要求标签、APK 版本一致。即使旧包误传到新版，也不提供下载。
+  const tag = encodeURIComponent(data.tag_name);
   const packages = {};
   for (const asset of data.assets) {
     const match = typeof asset?.name === 'string' && asset.name.match(apkPattern);
     if (
       !match ||
+      match[1] !== data.tag_name ||
       asset.state !== 'uploaded' ||
       !Number.isSafeInteger(asset.size) ||
       asset.size <= 0
     )
       continue;
     const downloadUrl = asset.browser_download_url;
-    if (
-      typeof downloadUrl !== 'string' ||
-      !downloadUrl.startsWith(`${repositoryUrl}/releases/download/`) ||
-      !downloadUrl.endsWith(`/${encodeURIComponent(asset.name)}`)
-    )
-      continue;
+    const filename = encodeURIComponent(asset.name);
+    if (downloadUrl !== `${repositoryUrl}/releases/download/${tag}/${filename}`) continue;
 
-    packages[match[1]] = {
+    packages[match[2]] = {
       name: asset.name,
       size: asset.size,
-      // 用资产的实际文件名构造加速直链，不假定 tag 与安装包版本的命名完全一致。
-      acceleratedUrl: `${acceleratedDownloadBase}${encodeURIComponent(asset.name)}`,
+      downloadUrl,
+      mirrorUrl: `${mirrorBase}${filename}`,
     };
   }
 
   return {
     version: data.tag_name,
     publishedAt: data.published_at,
-    url: `${repositoryUrl}/releases/tag/${encodeURIComponent(data.tag_name)}`,
+    url: `${repositoryUrl}/releases/tag/${tag}`,
     packages,
   };
 }
 
 export async function fetchLatestRelease(signal) {
-  const response = await fetch(latestReleaseUrl, {
+  const response = await fetch(latestReleaseApi, {
     headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' },
+    cache: 'no-store',
     signal,
   });
   if (!response.ok) throw new Error(`GitHub release request failed: ${response.status}`);
   return parseRelease(await response.json());
+}
+
+// OSS 可能晚于 GitHub 上架。用户选择备用线路时才检查这一个包，不下载正文。
+export async function isMirrorReady(asset, signal) {
+  const response = await fetch(asset.mirrorUrl, {
+    method: 'HEAD',
+    cache: 'no-store',
+    redirect: 'error',
+    signal,
+  });
+  return response.status === 200 && Number(response.headers.get('content-length')) === asset.size;
 }

@@ -1,21 +1,16 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  bundledRelease,
-  defaultArchitecture,
-  formatPackageSize,
-  formatReleaseDate,
-} from '../src/releases.js';
+import { latestReleasePage, repositoryUrl } from '../src/releases.js';
 import { LOCALE_SCREEN_DIRS } from '../src/screens.js';
 
 /**
  * 构建期多语言页面：根目录 index.html 是唯一的页面模板，`{{key}}` 占位符按 src/locales/*.json 渲染。
  * 中文页即 index.html 本身；en/index.html 只是入口占位文件，内容同样由模板渲染。
- * 两种语言都是完整的静态 HTML：首屏不闪烁，关闭 JavaScript 也能阅读与下载。
+ * 两种语言都是完整的静态 HTML，关闭 JavaScript 后仍可阅读并前往 GitHub 最新发行版。
  */
 export const PAGES = [
-  { entry: 'index.html', locale: 'zh-CN' },
-  { entry: 'en/index.html', locale: 'en' },
+  { entry: 'index.html', locale: 'zh-CN', url: 'https://bilitools.happycola.top/' },
+  { entry: 'en/index.html', locale: 'en', url: 'https://bilitools.happycola.top/en/' },
 ];
 
 const PLACEHOLDER = /\{\{\s*([\w.-]+)\s*\}\}/g;
@@ -33,24 +28,43 @@ export function loadLocale(root, locale) {
   return JSON.parse(readFileSync(path.join(root, 'src/locales', `${locale}.json`), 'utf8'));
 }
 
-/** 与语言相关但不需要翻译的值：发行版快照、截图目录。 */
+/** 各语言页面分别声明自己的规范网址，下载入口始终指向最新正式版。 */
 function derivedValues(locale) {
-  const asset = bundledRelease.packages[defaultArchitecture];
+  const { url } = PAGES.find((page) => page.locale === locale);
   return {
-    'release.version': bundledRelease.version,
-    'release.publishedAt': bundledRelease.publishedAt,
-    'release.date': formatReleaseDate(bundledRelease.publishedAt, locale),
-    'release.url': bundledRelease.url,
-    'release.downloadUrl': asset.acceleratedUrl,
-    'release.summary': `${defaultArchitecture} · ${formatPackageSize(asset.size)}`,
+    'release.latestUrl': latestReleasePage,
+    'seo.canonical': url,
+    'seo.zh': PAGES[0].url,
+    'seo.en': PAGES[1].url,
+    'seo.image': new URL(`/assets/share-${LOCALE_SCREEN_DIRS[locale]}.png`, url).href,
     'screens.dir': LOCALE_SCREEN_DIRS[locale],
   };
+}
+
+function softwareMetadata(values) {
+  // JSON-LD 单独序列化，避免引号或 HTML 标签改变脚本内容。
+  const software = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'BiliTools',
+    url: values['seo.canonical'],
+    description: values['meta.description'],
+    image: values['seo.image'],
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Android 10+',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'CNY' },
+    license: `${repositoryUrl}/blob/main/LICENSE`,
+    downloadUrl: latestReleasePage,
+  };
+  return JSON.stringify(software).replaceAll('<', '\\u003c');
 }
 
 export function renderPage(template, locale, messages) {
   // 文案只允许不带属性的行内标签（如 <br>、<strong>），因此可统一转义双引号，安全地放进属性值。
   const values = { ...flattenMessages(messages), ...derivedValues(locale) };
   return template.replace(PLACEHOLDER, (_match, key) => {
+    if (key === 'seo.software') return softwareMetadata(values);
     if (!(key in values)) throw new Error(`[i18n] ${locale} 缺少文案：${key}`);
     return values[key].replaceAll('"', '&quot;');
   });

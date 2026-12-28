@@ -2,6 +2,7 @@ import { readFile, mkdir, writeFile, copyFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import sharp from 'sharp';
+import { generateFavicon } from './generate-favicon.mjs';
 import { vectorDrawableToSymbol } from './vector-drawable.mjs';
 import { materialShapeSymbols } from './material-shapes.mjs';
 import { SCREENS, LOCALE_SCREEN_DIRS, THEMES } from '../src/screens.js';
@@ -40,6 +41,10 @@ await sharp(path.join(androidProjectRoot, 'docs/assets/BiliTools_icon_transparen
   .resize(192, 192)
   .png({ compressionLevel: 9 })
   .toFile(path.join(outputRoot, 'icon.png'));
+await generateFavicon(
+  path.join(outputRoot, 'icon.png'),
+  path.join(websiteRoot, 'public/favicon.ico'),
+);
 
 // 复用 App 矢量，路径、透明填充与 group 平移统一由转换器保留。
 const icons = {
