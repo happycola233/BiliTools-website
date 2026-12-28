@@ -70,7 +70,6 @@ const icons = {
   privacy: 'ic_verified_user_rounded_24',
   update: 'ic_update_24',
   sparkle: 'ic_wand_shine_24',
-  window: 'ic_select_window_rounded_24',
   help: 'ic_info_24',
   feedback: 'ic_feedback_24',
   code: 'ic_code_24',
@@ -98,7 +97,9 @@ for (const [name, filename] of Object.entries(icons)) {
       `<symbol id="arrow" viewBox="0 0 ${width} ${height}"><g transform="translate(${width} ${height}) rotate(180)">${content}</g></symbol>`,
     );
 }
-symbols.push(...materialShapeSymbols());
+// 官网的「界面」入口使用 Material Symbols Rounded，保留原始矢量以便离线重建。
+const quilt = await readFile(new URL('./icons/view_quilt_24px.xml', import.meta.url), 'utf8');
+symbols.push(vectorDrawableToSymbol('view-quilt', quilt).symbol, ...materialShapeSymbols());
 await writeFile(
   path.join(outputRoot, 'icons.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg">${symbols.join('')}</svg>\n`,

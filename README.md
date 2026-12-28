@@ -72,6 +72,8 @@ npm test
 
 App 图标使用透明底源文件，由 CSS 绘制背景与圆角，避免已有描边被二次裁切。图标生成器保留 group 位移、透明路径和偶奇填充，确保 Material Symbols 的负坐标路径正常显示。
 
+顶栏「界面」使用 Google 的 [Material Symbols Rounded · view_quilt](https://github.com/google/material-design-icons/blob/master/symbols/android/view_quilt/materialsymbolsrounded/view_quilt_24px.xml)，遵循 [Apache License 2.0](public/assets/licenses/Material-Symbols-Apache-2.0.txt)。原始矢量保存在 `scripts/icons/`，运行 `npm run assets` 时与 App 图标一起转成 SVG。
+
 功能卡片的图标容器与首屏的背景形状来自 `scripts/material-shapes.mjs`，以极坐标近似 Material 3 Expressive 形状库中的饼干、四叶草与花朵，参数与 Android 仓库 README 横幅（`docs/横幅/banner.html`）一致，随图标一起写入 `icons.svg`。近似公式位于 `src/material-shapes.js`，选色器的色块也用它在运行时生成点数相同的圆形与饼干形 `clip-path: polygon()`，两者之间才能逐点过渡。下载区的 `public/assets/cookie-nine.svg` 则直接导出自 App 当前依赖的 `MaterialShapes.Cookie9Sided`（Material 3 `1.5.0-alpha27`、Graphics Shapes `1.0.1`），保留原始三次贝塞尔控制点与 `toShape()` 的居中方式。升级形状库时应重新导出 `getCubics()`，不要手工描摹、简化曲线或分别拉伸横纵坐标。小电视沿用 App 的 46:64 画布比例，素材不透明本体的中心与底座旋转中心重合，底部阴影不参与居中计算。
 
 ### 字体
